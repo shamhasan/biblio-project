@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -38,11 +39,11 @@ class _BookFormPageState extends ConsumerState<BookFormPage> {
   late final TextEditingController _isbnController;
   late final TextEditingController _titleController;
   late final TextEditingController _authorsController;
+  late final TextEditingController _publisherController;
+  late final TextEditingController _publishedYearController;
   late final TextEditingController _notesController;
 
   late ReadingStatus _readingStatus;
-  late String _publisher;
-  late String _publishedYear;
   late String _coverUrl;
 
   String? _titleError;
@@ -69,13 +70,17 @@ class _BookFormPageState extends ConsumerState<BookFormPage> {
     _authorsController = TextEditingController(
       text: existing?.authors ?? prefill?.authors ?? '',
     );
+    _publisherController = TextEditingController(
+      text: existing?.publisher ?? prefill?.publisher ?? '',
+    );
+    _publishedYearController = TextEditingController(
+      text: existing?.publishedYear ?? prefill?.publishedYear ?? '',
+    );
     _notesController = TextEditingController(
       text: existing?.notes ?? '',
     );
 
     _readingStatus = existing?.readingStatus ?? ReadingStatus.unread;
-    _publisher = existing?.publisher ?? prefill?.publisher ?? '';
-    _publishedYear = existing?.publishedYear ?? prefill?.publishedYear ?? '';
     _coverUrl = existing?.coverUrl ?? prefill?.coverUrl ?? '';
   }
 
@@ -84,6 +89,8 @@ class _BookFormPageState extends ConsumerState<BookFormPage> {
     _isbnController.dispose();
     _titleController.dispose();
     _authorsController.dispose();
+    _publisherController.dispose();
+    _publishedYearController.dispose();
     _notesController.dispose();
     super.dispose();
   }
@@ -162,6 +169,8 @@ class _BookFormPageState extends ConsumerState<BookFormPage> {
           isbn: normalizedIsbn,
           title: rawTitle,
           authors: _authorsController.text.trim(),
+          publisher: _publisherController.text.trim(),
+          publishedYear: _publishedYearController.text.trim(),
           readingStatus: _readingStatus,
           notes: _notesController.text.trim(),
           updatedAt: nowIso,
@@ -183,8 +192,8 @@ class _BookFormPageState extends ConsumerState<BookFormPage> {
           isbn: normalizedIsbn,
           title: rawTitle,
           authors: _authorsController.text.trim(),
-          publisher: _publisher,
-          publishedYear: _publishedYear,
+          publisher: _publisherController.text.trim(),
+          publishedYear: _publishedYearController.text.trim(),
           coverUrl: _coverUrl,
           readingStatus: _readingStatus,
           isBorrowed: false,
@@ -437,6 +446,59 @@ class _BookFormPageState extends ConsumerState<BookFormPage> {
                   onChanged: (_) {
                     setState(() {});
                   },
+                ),
+                const SizedBox(height: AppTokens.space12),
+
+                // Field 3b: Penerbit & Tahun Terbit (Opsional, sejajar)
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Expanded(
+                      flex: 3,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          const _FormFieldLabel(label: 'Penerbit'),
+                          const SizedBox(height: AppTokens.space4),
+                          TextField(
+                            key: const Key('book_form_publisher_input'),
+                            controller: _publisherController,
+                            readOnly: _isSubmitting,
+                            keyboardType: TextInputType.text,
+                            style: textTheme.bodyMedium,
+                            decoration: const InputDecoration(
+                              hintText: 'Contoh: Gramedia',
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: AppTokens.space12),
+                    Expanded(
+                      flex: 2,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          const _FormFieldLabel(label: 'Tahun Terbit'),
+                          const SizedBox(height: AppTokens.space4),
+                          TextField(
+                            key: const Key('book_form_published_year_input'),
+                            controller: _publishedYearController,
+                            readOnly: _isSubmitting,
+                            keyboardType: TextInputType.number,
+                            inputFormatters: <TextInputFormatter>[
+                              FilteringTextInputFormatter.digitsOnly,
+                              LengthLimitingTextInputFormatter(4),
+                            ],
+                            style: textTheme.bodyMedium,
+                            decoration: const InputDecoration(
+                              hintText: 'Contoh: 2024',
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: AppTokens.space12),
 

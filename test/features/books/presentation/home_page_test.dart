@@ -109,12 +109,11 @@ void main() {
           .widget<Text>(find.byKey(const Key('dynamic_greeting_title')));
       expect(finalGreetingText.data, startsWith('Selamat '));
 
-      // Pastikan FloatingBottomNav 4 tab berada di top-level Stack ShellRoute
+      // Pastikan FloatingBottomNav 3 tab berada di top-level Stack ShellRoute
       expect(find.byType(FloatingBottomNav), findsOneWidget);
       expect(find.text('Beranda'), findsOneWidget);
-      expect(find.text('Rak Buku'), findsOneWidget);
       expect(find.text('Pindai'), findsOneWidget);
-      expect(find.text('Setelan'), findsOneWidget);
+      expect(find.text('Rak Buku'), findsOneWidget);
 
       // Statistik ringkasan & daftar buku terbaru
       expect(find.text('Ringkasan Rak Buku'), findsOneWidget);

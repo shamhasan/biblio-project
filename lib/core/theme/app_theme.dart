@@ -77,7 +77,11 @@ abstract final class AppTheme {
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: palette.surface,
-        hintStyle: textTheme.bodyMedium?.copyWith(color: palette.textMuted),
+        hintStyle: textTheme.bodyMedium?.copyWith(
+          color: palette.textMuted.withValues(alpha: 0.45),
+          fontStyle: FontStyle.italic,
+          fontWeight: FontWeight.w400,
+        ),
         labelStyle: textTheme.bodyMedium?.copyWith(color: palette.textMuted),
         contentPadding: const EdgeInsets.symmetric(
           horizontal: AppTokens.space16,

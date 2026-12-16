@@ -32,23 +32,19 @@ class FloatingBottomNav extends StatelessWidget {
   final ValueChanged<int> onTap;
   final List<FloatingNavItem> items;
 
-  /// Preset 4 item utama: Beranda (`/`), Rak Buku (`/books`), Pindai (`/scanner`), Setelan (`/settings`).
+  /// Preset 3 item utama: Beranda (`/`), Pindai (`/scanner`), Rak Buku (`/books`).
   static const List<FloatingNavItem> defaultItems = <FloatingNavItem>[
     FloatingNavItem(
       icon: Icons.home_outlined,
       label: 'Beranda',
     ),
     FloatingNavItem(
-      icon: Icons.bookmarks_outlined,
-      label: 'Rak Buku',
-    ),
-    FloatingNavItem(
       icon: Icons.qr_code_scanner_outlined,
       label: 'Pindai',
     ),
     FloatingNavItem(
-      icon: Icons.settings_outlined,
-      label: 'Setelan',
+      icon: Icons.bookmarks_outlined,
+      label: 'Rak Buku',
     ),
   ];
 
