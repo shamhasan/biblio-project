@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/theme/app_typography.dart';
+import '../../../../core/widgets/update_available_dialog.dart';
+import '../providers/app_update_provider.dart';
 import '../providers/settings_provider.dart';
 
 class SettingsPage extends ConsumerWidget {
@@ -121,6 +123,78 @@ class SettingsPage extends ConsumerWidget {
                 ),
               ],
             ),
+          ),
+
+          const SizedBox(height: AppTokens.space12),
+
+          // Kartu 3: Pembaruan Aplikasi Mandiri
+          Consumer(
+            builder: (context, ref, _) {
+              final updateState = ref.watch(appUpdateProvider);
+              final isChecking = updateState.isLoading;
+
+              return _SettingsSectionCard(
+                title: 'Pembaruan Aplikasi',
+                subtitle:
+                    'Cek rilis terbaru Biblio secara langsung tanpa Play Store.',
+                child: SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    key: const Key('settings_check_update_button'),
+                    onPressed: isChecking
+                        ? null
+                        : () async {
+                            final result = await ref
+                                .read(appUpdateProvider.notifier)
+                                .checkForUpdate(silent: false);
+                            if (!context.mounted) return;
+
+                            if (result == null) {
+                              ScaffoldMessenger.of(context)
+                                ..hideCurrentSnackBar()
+                                ..showSnackBar(
+                                  const SnackBar(
+                                    content: Text(
+                                      'Gagal memeriksa pembaruan. Pastikan koneksi internet aktif.',
+                                    ),
+                                  ),
+                                );
+                            } else if (result.hasUpdate) {
+                              await UpdateAvailableDialog.show(
+                                context,
+                                result: result,
+                              );
+                            } else {
+                              ScaffoldMessenger.of(context)
+                                ..hideCurrentSnackBar()
+                                ..showSnackBar(
+                                  SnackBar(
+                                    content: Text(
+                                      'Aplikasi sudah menggunakan versi terbaru (v${result.currentVersionName}+${result.currentBuildNumber}).',
+                                    ),
+                                  ),
+                                );
+                            }
+                          },
+                    icon: isChecking
+                        ? SizedBox(
+                            width: 16,
+                            height: 16,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: context.appColors.primary,
+                            ),
+                          )
+                        : const Icon(Icons.system_update_outlined, size: 18),
+                    label: Text(
+                      isChecking
+                          ? 'Memeriksa Pembaruan...'
+                          : 'Cek Pembaruan Sekarang',
+                    ),
+                  ),
+                ),
+              );
+            },
           ),
 
           Center(

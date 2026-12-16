@@ -1,7 +1,7 @@
 name: book_inventory_apps
 description: "Aplikasi Manajemen Buku Mandiri (Android MVP)"
 publish_to: 'none'
-version: 1.1.0+2
+version: 1.1.0+1
 
 environment:
   sdk: ^3.9.0
@@ -17,6 +17,8 @@ dependencies:
   google_fonts: ^6.2.1
   cached_network_image: ^3.4.1
   flutter_launcher_icons: ^0.14.4
+  package_info_plus: ^9.0.1
+  url_launcher: ^6.3.2
 
 dev_dependencies:
   flutter_test:
