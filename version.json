@@ -4,8 +4,8 @@
   "latest_build_number": 2002,
   "min_supported_build_number": 1,
   "released_at": "2026-12-16",
-  "apk_url": "https://github.com/shamhasan/biblio-project/releases/download/v1.1.0/biblio-v1.1.0.apk",
-  "release_page_url": "https://github.com/shamhasan/biblio-project/releases/tag/v1.1.0",
+  "apk_url": "https://github.com/shamhasan/biblio-project/releases/download/v1.1.0%2B2002/biblio-v1.1.0.apk",
+  "release_page_url": "https://github.com/shamhasan/biblio-project/releases/tag/v1.1.0%2B2002",
   "changelog": [
     "Penambahan input Penerbit & Tahun Terbit pada form tambah dan edit buku",
     "Penyederhanaan navbar bawah menjadi 3 tab (Beranda, Pindai di tengah, Rak Buku)",
