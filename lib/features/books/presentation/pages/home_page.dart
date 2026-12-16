@@ -10,6 +10,8 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/utils/greeting_helper.dart';
 import '../../../../core/widgets/error_retry_view.dart';
+import '../../../../core/widgets/update_available_dialog.dart';
+import '../../../settings/presentation/providers/app_update_provider.dart';
 import '../../domain/entities/book.dart';
 import '../../domain/entities/book_form_args.dart';
 import '../providers/books_provider.dart';
@@ -56,6 +58,18 @@ class _HomePageState extends ConsumerState<HomePage>
         _typewriterController.forward();
       }
     });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _checkAppUpdate();
+    });
+  }
+
+  Future<void> _checkAppUpdate() async {
+    if (!mounted) return;
+    final result =
+        await ref.read(appUpdateProvider.notifier).checkForUpdate(silent: true);
+    if (mounted && result != null && result.hasUpdate) {
+      await UpdateAvailableDialog.show(context, result: result);
+    }
   }
 
   @override

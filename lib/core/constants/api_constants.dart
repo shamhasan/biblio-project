@@ -21,6 +21,10 @@ abstract final class ApiConstants {
   /// Batas waktu maksimum untuk seluruh panggilan HTTP (GAS App & Lookup Metadata).
   static const Duration networkTimeout = Duration(seconds: 15);
 
+  /// Endpoint manifest versi rilis mandiri Biblio (GitHub Pages).
+  static const String appVersionManifestUrl =
+      'https://shamhasan.github.io/biblio-project/version.json';
+
   /// Content-Type untuk request `POST` ke Google Apps Script Web App.
   static const String gasContentType = 'text/plain;charset=utf-8';
 }
