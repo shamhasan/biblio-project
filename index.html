@@ -1,0 +1,915 @@
+<!doctype html>
+<html lang="id" data-theme="light" data-font="sans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Biblio — Aplikasi Manajemen Buku Mandiri</title>
+<style>
+:root{
+  --color-primary:#3E6251;
+  --color-on-primary:#FFFFFF;
+  --color-secondary:#B34B24;
+  --color-on-secondary:#FFFFFF;
+  --color-accent:#D99B26;
+  --color-background:#FAF6F0;
+  --color-surface:#FFFFFF;
+  --color-surface-alt:#F1EAE0;
+  --color-text:#1E1D1B;
+  --color-text-muted:#5E5A54;
+  --color-border:#E2D9CC;
+  --color-success:#2E6F40;
+  --color-success-bg:rgba(46,111,64,.14);
+  --color-warning:#9A6300;
+  --color-warning-bg:rgba(217,155,38,.18);
+  --color-error:#B8332A;
+  --color-error-bg:rgba(184,51,42,.14);
+  --color-info:#2B5F82;
+  --color-info-bg:rgba(43,95,130,.14);
+
+  --font-sans:"Plus Jakarta Sans","Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --font-serif:"Lora","Merriweather",Georgia,"Times New Roman",serif;
+  --font-heading:var(--font-sans);
+  --font-body:var(--font-sans);
+
+  --radius-sm:8px;
+  --radius-md:14px;
+  --radius-lg:22px;
+  --radius-full:9999px;
+  --shadow-sm:0 2px 6px rgba(30,29,27,.06);
+  --shadow-md:0 8px 20px rgba(30,29,27,.10);
+  --shadow-phone:0 24px 60px rgba(30,29,27,.18);
+  --duration-fast:160ms;
+  --duration-base:260ms;
+}
+
+[data-theme="dark"]{
+  --color-primary:#84B59F;
+  --color-on-primary:#12211A;
+  --color-secondary:#F0855E;
+  --color-on-secondary:#261008;
+  --color-accent:#F2C14E;
+  --color-background:#161615;
+  --color-surface:#232220;
+  --color-surface-alt:#2E2C29;
+  --color-text:#F3EFEA;
+  --color-text-muted:#ACA69E;
+  --color-border:#383531;
+  --color-success:#6FCF97;
+  --color-success-bg:rgba(111,207,151,.16);
+  --color-warning:#F2C94C;
+  --color-warning-bg:rgba(242,201,76,.16);
+  --color-error:#EB6A62;
+  --color-error-bg:rgba(235,106,98,.16);
+  --color-info:#6CAEE0;
+  --color-info-bg:rgba(108,174,224,.16);
+  --shadow-sm:0 2px 6px rgba(0,0,0,.35);
+  --shadow-md:0 8px 20px rgba(0,0,0,.45);
+  --shadow-phone:0 24px 60px rgba(0,0,0,.6);
+}
+
+[data-font="serif"]{
+  --font-heading:var(--font-serif);
+  --font-body:var(--font-serif);
+}
+
+@media (prefers-reduced-motion: reduce){
+  :root{--duration-fast:0ms;--duration-base:0ms}
+  .scan-line{animation:none!important}
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:var(--font-body);
+  background:var(--color-background);
+  color:var(--color-text);
+  line-height:1.6;
+  transition:background var(--duration-base) ease,color var(--duration-base) ease;
+}
+
+.ico{width:18px;height:18px;stroke:currentColor;stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.ico-sm{width:15px;height:15px}
+.ico-nav{width:20px;height:20px}
+
+.page-wrap{max-width:1080px;margin:0 auto;padding:20px 16px 64px}
+
+.topbar{
+  display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;
+  gap:12px;padding-bottom:18px;border-bottom:1px solid var(--color-border);margin-bottom:28px;
+}
+.brand-mark{display:flex;align-items:center;gap:12px}
+.brand-badge{
+  width:42px;height:42px;border-radius:12px;background:var(--color-primary);color:var(--color-on-primary);
+  display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow-sm);
+}
+.brand-name{font-family:var(--font-heading);font-size:20px;font-weight:700;margin:0;line-height:1.2}
+.brand-tag{font-size:12px;color:var(--color-text-muted);margin:2px 0 0}
+
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pill-btn{
+  min-height:40px;padding:0 14px;border-radius:var(--radius-full);
+  border:1px solid var(--color-border);background:var(--color-surface);
+  color:var(--color-text);font-family:inherit;font-size:12px;font-weight:600;
+  cursor:pointer;display:inline-flex;align-items:center;gap:6px;
+  transition:transform var(--duration-fast) ease,background var(--duration-fast) ease;
+}
+.pill-btn:hover{transform:translateY(-1px)}
+.pill-btn.active{background:var(--color-primary);color:var(--color-on-primary);border-color:var(--color-primary)}
+.pill-btn:focus-visible{outline:2px solid var(--color-primary);outline-offset:2px}
+
+.landing-grid{
+  display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,410px);
+  gap:32px;align-items:start;
+}
+@media (max-width:900px){
+  .landing-grid{grid-template-columns:1fr;justify-items:center}
+  .info-col{width:100%;max-width:560px}
+}
+
+.hero-box{
+  background:var(--color-surface);border:1px solid var(--color-border);
+  border-radius:var(--radius-lg);padding:24px;box-shadow:var(--shadow-sm);margin-bottom:18px;
+}
+.version-pill{
+  display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:var(--radius-full);
+  background:var(--color-success-bg);color:var(--color-success);font-size:12px;font-weight:700;margin-bottom:12px;
+}
+.hero-box h1{font-family:var(--font-heading);font-size:clamp(24px,3.6vw,34px);line-height:1.2;margin:0 0 10px}
+.hero-box p{margin:0 0 18px;color:var(--color-text-muted);font-size:14px}
+
+.cta-row{display:flex;flex-wrap:wrap;gap:10px}
+.btn-download{
+  min-height:46px;padding:0 20px;border-radius:var(--radius-full);border:none;
+  background:var(--color-primary);color:var(--color-on-primary);font-family:inherit;
+  font-size:13px;font-weight:700;text-decoration:none;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;box-shadow:var(--shadow-sm);
+}
+.btn-secondary-link{
+  min-height:46px;padding:0 18px;border-radius:var(--radius-full);
+  border:1px solid var(--color-border);background:var(--color-surface-alt);color:var(--color-text);
+  font-family:inherit;font-size:13px;font-weight:600;text-decoration:none;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+}
+
+.card-box{
+  background:var(--color-surface);border:1px solid var(--color-border);
+  border-radius:var(--radius-lg);padding:20px;box-shadow:var(--shadow-sm);margin-bottom:18px;
+}
+.card-box h2{font-family:var(--font-heading);font-size:17px;margin:0 0 10px}
+.changelog-list{margin:0;padding-left:18px;font-size:13px;color:var(--color-text)}
+.changelog-list li{margin-bottom:6px}
+.install-steps{margin:0;padding-left:18px;font-size:13px;color:var(--color-text-muted)}
+.install-steps li{margin-bottom:6px}
+
+/* Mockup Column */
+.mockup-col{width:100%;max-width:392px;display:flex;flex-direction:column;align-items:center}
+.mockup-label{font-size:12px;font-weight:700;color:var(--color-text-muted);margin-bottom:8px;text-align:center}
+.screen-tabs{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:12px}
+.screen-tabs .pill-btn{min-height:34px;padding:0 11px;font-size:11px}
+
+.phone-frame{
+  width:100%;max-width:392px;height:760px;background:var(--color-background);
+  border:10px solid #1E1D1B;border-radius:42px;box-shadow:var(--shadow-phone);
+  overflow:hidden;display:flex;flex-direction:column;position:relative;
+  transition:background var(--duration-base) ease;
+}
+[data-theme="dark"] .phone-frame{border-color:#2E2C29}
+
+.status-bar{
+  height:34px;padding:0 22px;display:flex;justify-content:space-between;align-items:center;
+  font-size:12px;font-weight:600;color:var(--color-text);flex-shrink:0;
+}
+.notch{width:96px;height:20px;background:#1E1D1B;border-radius:999px;margin:0 auto}
+[data-theme="dark"] .notch{background:#0D0D0C}
+
+.screen{display:none;flex:1;overflow-y:auto;padding:10px 18px 96px;animation:fadeSlide var(--duration-base) ease}
+.screen.active{display:block}
+@keyframes fadeSlide{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+.top-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.greeting{font-size:12px;color:var(--color-text-muted)}
+.app-name{font-family:var(--font-heading);font-size:21px;font-weight:700;margin:0}
+.icon-btn{
+  width:42px;height:42px;border-radius:var(--radius-full);border:1px solid var(--color-border);
+  background:var(--color-surface);color:var(--color-text);display:inline-flex;
+  align-items:center;justify-content:center;cursor:pointer;
+}
+
+.hero-scan-card{
+  background:var(--color-primary);color:var(--color-on-primary);border-radius:var(--radius-lg);
+  padding:16px;margin-bottom:14px;box-shadow:var(--shadow-md);
+}
+.hero-scan-card h3{font-family:var(--font-heading);font-size:18px;margin:0 0 6px}
+.hero-scan-card p{font-size:12px;opacity:.92;margin:0 0 12px;line-height:1.45}
+.hero-actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn-hero-main{
+  flex:1;min-height:42px;padding:0 12px;border-radius:var(--radius-full);border:none;
+  background:var(--color-on-primary);color:var(--color-primary);font-family:inherit;
+  font-size:12px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+}
+.btn-hero-ghost{
+  min-height:42px;padding:0 12px;border-radius:var(--radius-full);
+  border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.12);
+  color:var(--color-on-primary);font-family:inherit;font-size:12px;font-weight:600;
+  cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+}
+
+.section-row{display:flex;justify-content:space-between;align-items:center;margin:12px 0 8px}
+.section-title{font-size:13px;font-weight:700}
+.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.stat-card{background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-md);padding:10px}
+.stat-num{font-size:18px;font-weight:700;display:block;margin-top:2px}
+.stat-lbl{font-size:11px;color:var(--color-text-muted)}
+
+.search-box{
+  display:flex;align-items:center;gap:8px;background:var(--color-surface);
+  border:1px solid var(--color-border);border-radius:var(--radius-full);
+  padding:0 14px;min-height:40px;margin-bottom:8px;color:var(--color-text-muted);
+}
+.search-box input{border:none;background:transparent;color:var(--color-text);font-family:inherit;font-size:12px;width:100%;outline:none}
+.chip-row{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px}
+.chip{
+  min-height:34px;padding:0 11px;border-radius:var(--radius-full);border:1px solid var(--color-border);
+  background:var(--color-surface-alt);color:var(--color-text);font-family:inherit;font-size:11px;
+  font-weight:600;white-space:nowrap;cursor:pointer;
+}
+.chip.active{background:var(--color-primary);color:var(--color-on-primary);border-color:var(--color-primary)}
+
+.gen-cover{
+  position:relative;border-radius:7px 11px 11px 7px;overflow:hidden;color:#FFFFFF;
+  display:flex;flex-direction:column;justify-content:space-between;flex-shrink:0;
+  box-shadow:0 4px 12px rgba(0,0,0,.16);background:linear-gradient(155deg,#1E7D54 0%,#0E5838 100%);
+  text-align:left;user-select:none;
+}
+.gen-cover::before{content:"";position:absolute;top:0;bottom:0;left:0;width:11%;background:rgba(0,0,0,.20);border-right:1px solid rgba(255,255,255,.10)}
+.gen-cover::after{content:"";position:absolute;top:14%;right:10%;width:28%;aspect-ratio:1;border-radius:50%;border:2px solid rgba(255,255,255,.26)}
+.gen-cover.tone-sage{background:linear-gradient(155deg,#1E7D54 0%,#0E5838 100%)}
+.gen-cover.tone-terracotta{background:linear-gradient(155deg,#B8522E 0%,#7E3117 100%)}
+.gen-cover.tone-slate{background:linear-gradient(155deg,#2D5D7B 0%,#193A4F 100%)}
+.gen-cover-title{position:relative;z-index:1;font-weight:700;line-height:1.15;overflow:hidden}
+.gen-cover-author{position:relative;z-index:1;font-weight:500;opacity:.92;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gen-cover.sz-sm{width:52px;height:74px;padding:7px 6px 6px 10px}
+.gen-cover.sz-sm .gen-cover-title{font-size:8.5px;max-width:74%}
+.gen-cover.sz-sm .gen-cover-author{font-size:6.5px}
+.gen-cover.sz-md{width:64px;height:92px;padding:9px 7px 8px 12px}
+.gen-cover.sz-md .gen-cover-title{font-size:10px;max-width:72%}
+.gen-cover.sz-md .gen-cover-author{font-size:7.5px}
+.gen-cover.sz-lg{width:110px;height:156px;padding:14px 11px 12px 18px;border-radius:9px 14px 14px 9px}
+.gen-cover.sz-lg .gen-cover-title{font-size:14px;max-width:70%}
+.gen-cover.sz-lg .gen-cover-author{font-size:10px}
+
+.real-cover{
+  border-radius:7px 11px 11px 7px;flex-shrink:0;display:flex;flex-direction:column;justify-content:flex-end;
+  padding:7px;color:#FFF;position:relative;overflow:hidden;box-shadow:0 4px 12px rgba(0,0,0,.16);
+}
+.real-cover-tag{font-size:8px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;background:rgba(0,0,0,.45);padding:2px 6px;border-radius:4px;align-self:flex-start}
+
+.book-list{display:flex;flex-direction:column;gap:8px}
+.book-card{
+  background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-md);
+  padding:10px;display:flex;gap:10px;align-items:center;cursor:pointer;box-shadow:var(--shadow-sm);
+}
+.book-meta{flex:1;min-width:0}
+.book-title{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.book-author{font-size:11px;color:var(--color-text-muted);margin:2px 0 5px}
+.badge-row{display:flex;flex-wrap:wrap;gap:4px}
+.badge{font-size:10px;font-weight:700;padding:2px 8px;border-radius:var(--radius-full)}
+.b-reading{background:var(--color-info-bg);color:var(--color-info)}
+.b-finished{background:var(--color-success-bg);color:var(--color-success)}
+.b-unread{background:var(--color-surface-alt);color:var(--color-text-muted)}
+.b-borrowed{background:var(--color-warning-bg);color:var(--color-secondary)}
+
+.viewfinder{
+  background:#111211;border-radius:var(--radius-lg);height:190px;position:relative;overflow:hidden;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;color:#F3EFEA;margin:10px 0;
+  border:2px solid var(--color-primary);
+}
+.scan-box{width:200px;height:96px;border:2px solid #84B59F;border-radius:12px;position:relative;box-shadow:0 0 0 999px rgba(0,0,0,.45)}
+.scan-line{position:absolute;left:8px;right:8px;height:2px;background:#F0855E;box-shadow:0 0 8px #F0855E;animation:scanMove 2s ease-in-out infinite}
+@keyframes scanMove{0%,100%{top:10px}50%{top:82px}}
+
+.sim-panel,.form-card{background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-lg);padding:12px;margin-bottom:10px}
+.sim-panel p{font-size:12px;color:var(--color-text-muted);margin:0 0 8px}
+.sim-btns{display:flex;flex-direction:column;gap:7px}
+.cover-preview-box{display:flex;gap:10px;align-items:center;background:var(--color-surface-alt);border-radius:var(--radius-md);padding:10px;margin-bottom:10px}
+.field{margin-bottom:10px}
+.field label{display:block;font-size:11px;font-weight:700;margin-bottom:4px}
+.field input,.field select,.field textarea{
+  width:100%;min-height:40px;padding:7px 10px;border-radius:var(--radius-sm);
+  border:1px solid var(--color-border);background:var(--color-background);color:var(--color-text);
+  font-family:inherit;font-size:12px;
+}
+.field textarea{min-height:58px;resize:vertical}
+
+.btn-primary{
+  width:100%;min-height:42px;border-radius:var(--radius-full);border:none;background:var(--color-primary);
+  color:var(--color-on-primary);font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+}
+.btn-secondary{
+  width:100%;min-height:40px;border-radius:var(--radius-full);border:1px solid var(--color-border);
+  background:var(--color-surface);color:var(--color-text);font-family:inherit;font-size:12px;
+  font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+}
+.btn-outline-accent{
+  width:100%;min-height:40px;border-radius:var(--radius-full);border:1.5px solid var(--color-secondary);
+  background:var(--color-warning-bg);color:var(--color-secondary);font-family:inherit;font-size:12px;
+  font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+}
+.btn-danger{
+  width:100%;min-height:40px;border-radius:var(--radius-full);border:1px solid var(--color-error);
+  background:var(--color-error-bg);color:var(--color-error);font-family:inherit;font-size:12px;
+  font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+}
+
+.detail-hero{
+  display:flex;flex-direction:column;align-items:center;text-align:center;
+  background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-lg);
+  padding:14px;margin-bottom:10px;
+}
+.info-table{width:100%;font-size:12px;border-collapse:collapse}
+.info-table td{padding:7px 0;border-bottom:1px solid var(--color-border)}
+.info-table td:first-child{color:var(--color-text-muted);width:38%}
+.info-table tr:last-child td{border-bottom:none}
+
+.alert-box{border-radius:var(--radius-md);padding:10px;margin-bottom:10px;font-size:12px;border:1px solid}
+.alert-warn{background:var(--color-warning-bg);border-color:var(--color-warning)}
+.alert-err{background:var(--color-error-bg);border-color:var(--color-error)}
+
+.modal-backdrop{
+  position:absolute;inset:0;background:rgba(15,15,14,.55);display:none;
+  align-items:flex-end;justify-content:center;z-index:30;padding:12px;
+}
+.modal-backdrop.open{display:flex}
+.modal-sheet{
+  width:100%;background:var(--color-surface);border:1px solid var(--color-border);
+  border-radius:var(--radius-lg);padding:16px;box-shadow:var(--shadow-phone);
+}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+
+.bottom-nav{
+  position:absolute;bottom:10px;left:12px;right:12px;height:58px;
+  background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-full);
+  box-shadow:var(--shadow-md);display:flex;justify-content:space-around;align-items:center;padding:0 8px;
+}
+.nav-item{
+  min-width:50px;height:46px;padding:4px 10px;border-radius:var(--radius-full);border:none;
+  background:transparent;color:var(--color-text-muted);font-family:inherit;font-size:10px;
+  font-weight:700;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+}
+.nav-item .nav-label{display:none;line-height:1.1}
+.nav-item.active{background:var(--color-secondary);color:var(--color-on-secondary);padding:4px 14px}
+.nav-item.active .nav-label{display:block}
+
+.toast{
+  position:absolute;top:42px;left:16px;right:16px;background:var(--color-text);color:var(--color-background);
+  padding:9px 12px;border-radius:var(--radius-md);font-size:12px;font-weight:600;box-shadow:var(--shadow-md);
+  opacity:0;pointer-events:none;transform:translateY(-8px);transition:all var(--duration-base) ease;z-index:40;
+}
+.toast.show{opacity:1;transform:translateY(0)}
+</style>
+</head>
+<body>
+  <div class="page-wrap">
+    <header class="topbar">
+      <div class="brand-mark">
+        <div class="brand-badge" aria-hidden="true">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        </div>
+        <div>
+          <p class="brand-name">Biblio</p>
+          <p class="brand-tag">Manajemen Buku Mandiri · Flutter + Google Sheets</p>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button class="pill-btn active" id="fontSansBtn" type="button">Aa Sans-Serif</button>
+        <button class="pill-btn" id="fontSerifBtn" type="button">Aa Serif Buku</button>
+        <button class="pill-btn" id="themeBtn" type="button">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <span id="themeBtnTxt">Mode Gelap</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="landing-grid">
+      <div class="info-col">
+        <section class="hero-box">
+          <div class="version-pill" id="versionBadge">Rilis Terbaru: v1.1.0 (Build 2)</div>
+          <h1>Kelola koleksi buku pribadimu tanpa batas &amp; tanpa Play Store</h1>
+          <p>
+            Katalogkan buku lewat scan barcode ISBN dengan autofill metadata, catat status baca dan peminjaman teman,
+            serta simpan datamu langsung di Google Sheets milikmu sendiri.
+          </p>
+          <div class="cta-row">
+            <a class="btn-download" id="apkDownloadLink" href="https://github.com/<username>/<repo>/releases/download/v1.1.0/biblio-1.1.0.apk">
+              <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span id="apkBtnLabel">Unduh APK v1.1.0</span>
+            </a>
+            <a class="btn-secondary-link" id="releasePageLink" href="https://github.com/<username>/<repo>/releases/tag/v1.1.0">
+              Catatan Rilis
+            </a>
+          </div>
+        </section>
+
+        <section class="card-box">
+          <h2>Catatan Rilis</h2>
+          <ul class="changelog-list" id="changelogList">
+            <li>Penambahan input Penerbit &amp; Tahun Terbit pada form tambah dan edit buku</li>
+            <li>Penyederhanaan navbar bawah menjadi 3 tab (Beranda, Pindai di tengah, Rak Buku)</li>
+            <li>Fitur Cari Sampul &amp; Info otomatis berdasarkan ISBN di halaman Detail Buku</li>
+            <li>Optimalisasi fallback pencarian ISBN (Google Books + OpenLibrary)</li>
+          </ul>
+        </section>
+
+        <section class="card-box">
+          <h2>Cara Pasang di Android</h2>
+          <ol class="install-steps">
+            <li>Unduh berkas <code>.apk</code> versi terbaru melalui tombol di atas.</li>
+            <li>Buka berkas APK yang sudah terunduh dari notifikasi atau folder <em>Download</em>.</li>
+            <li>Jika muncul peringatan keamanan, izinkan <em>Install unknown apps</em> untuk browser/file manager lalu lanjutkan instalasi.</li>
+          </ol>
+        </section>
+      </div>
+
+      <div class="mockup-col">
+        <div class="mockup-label">Pratinjau Interaktif Aplikasi (MVP)</div>
+        <div class="screen-tabs" role="tablist" aria-label="Pilih layar mockup">
+          <button class="pill-btn active" data-go="home" type="button">1. Home</button>
+          <button class="pill-btn" data-go="scanner" type="button">2. Scan</button>
+          <button class="pill-btn" data-go="form" type="button">3. Form</button>
+          <button class="pill-btn" data-go="detail" type="button">4. Detail</button>
+          <button class="pill-btn" data-go="states" type="button">5. Setelan</button>
+        </div>
+
+        <main class="phone-frame" aria-label="Pratinjau Aplikasi Biblio">
+          <div class="status-bar">
+            <span id="clockLabel">09:41</span>
+            <div class="notch" aria-hidden="true"></div>
+            <span>5G 100%</span>
+          </div>
+
+          <div class="toast" id="toastMsg" role="status">Tersimpan ke Google Sheets!</div>
+
+          <!-- LAYAR 1: HOME -->
+          <section class="screen active" id="screen-home">
+            <div class="top-header">
+              <div>
+                <div class="greeting">Biblio · Sync Google Sheets</div>
+                <h3 class="app-name" id="dynamicGreetingTitle">Selamat Pagi</h3>
+              </div>
+              <button class="icon-btn" type="button" data-go="states" aria-label="Setelan">
+                <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+              </button>
+            </div>
+
+            <div class="hero-scan-card">
+              <h3>Scan ISBN &amp; kelola koleksimu</h3>
+              <p>Scan barcode ISBN untuk autofill buku baru, atau langsung cek daftar koleksimu.</p>
+              <div class="hero-actions">
+                <button class="btn-hero-main" type="button" data-go="scanner">
+                  <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="12" x2="17" y2="12"/></svg>
+                  Scan Barcode ISBN
+                </button>
+                <button class="btn-hero-ghost" type="button" onclick="scrollToCollection()">Ke Koleksi</button>
+              </div>
+            </div>
+
+            <div class="stat-grid">
+              <div class="stat-card"><span class="stat-lbl">Total Buku</span><span class="stat-num">24</span></div>
+              <div class="stat-card"><span class="stat-lbl">Dibaca</span><span class="stat-num" style="color:var(--color-info)">3</span></div>
+              <div class="stat-card"><span class="stat-lbl">Dipinjam</span><span class="stat-num" style="color:var(--color-secondary)">2</span></div>
+            </div>
+
+            <div id="collectionSection" class="section-row">
+              <span class="section-title">Koleksi Buku</span>
+              <button class="chip" type="button" onclick="openManualForm()">+ Manual</button>
+            </div>
+
+            <div class="search-box">
+              <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input id="searchInput" type="search" placeholder="Cari judul, penulis, atau ISBN..." oninput="filterBooks()">
+            </div>
+            <div class="chip-row" id="filterChips">
+              <button class="chip active" data-filter="all" type="button">Semua (3)</button>
+              <button class="chip" data-filter="reading" type="button">Sedang Dibaca</button>
+              <button class="chip" data-filter="finished" type="button">Selesai</button>
+              <button class="chip" data-filter="borrowed" type="button">Dipinjam</button>
+            </div>
+
+            <div class="book-list" id="bookList">
+              <article class="book-card" data-status="reading" data-borrowed="false" data-search="negeri 5 menara ahmad fuadi 9789792248616" onclick="openDetail('Negeri 5 Menara','Ahmad Fuadi','978-979-224-861-6','Gramedia · 2009','Sedang Dibaca',false,'','','Input manual — memakai generated cover.','tone-sage',false)">
+                <div class="gen-cover sz-sm tone-sage" aria-hidden="true">
+                  <div class="gen-cover-title">Negeri 5 Menara</div>
+                  <div class="gen-cover-author">Ahmad Fuadi</div>
+                </div>
+                <div class="book-meta">
+                  <div class="book-title">Negeri 5 Menara</div>
+                  <div class="book-author">Ahmad Fuadi</div>
+                  <div class="badge-row"><span class="badge b-reading">Sedang Dibaca</span></div>
+                </div>
+              </article>
+
+              <article class="book-card" data-status="finished" data-borrowed="true" data-search="atomic habits james clear 9786020633176" onclick="openDetail('Atomic Habits','James Clear','978-602-063-317-6','Gramedia · 2019','Selesai',true,'Raka Pratama','2026-12-10','Dipinjam Raka.','tone-terracotta',true)">
+                <div class="real-cover" style="width:52px;height:74px;background:linear-gradient(155deg,#C86D44 0%,#7A3318 100%)">
+                  <span class="real-cover-tag">Cover</span>
+                </div>
+                <div class="book-meta">
+                  <div class="book-title">Atomic Habits</div>
+                  <div class="book-author">James Clear</div>
+                  <div class="badge-row">
+                    <span class="badge b-finished">Selesai</span>
+                    <span class="badge b-borrowed">Dipinjam: Raka</span>
+                  </div>
+                </div>
+              </article>
+
+              <article class="book-card" data-status="unread" data-borrowed="false" data-search="laut bercerita leila s chudori 9786024246945" onclick="openDetail('Laut Bercerita','Leila S. Chudori','978-602-424-694-5','KPG · 2017','Belum Dibaca',false,'','','Antrean baca akhir pekan.','tone-slate',false)">
+                <div class="gen-cover sz-sm tone-slate" aria-hidden="true">
+                  <div class="gen-cover-title">Laut Bercerita</div>
+                  <div class="gen-cover-author">Leila S. Chudori</div>
+                </div>
+                <div class="book-meta">
+                  <div class="book-title">Laut Bercerita</div>
+                  <div class="book-author">Leila S. Chudori</div>
+                  <div class="badge-row"><span class="badge b-unread">Belum Dibaca</span></div>
+                </div>
+              </article>
+            </div>
+          </section>
+
+          <!-- LAYAR 2: SCANNER -->
+          <section class="screen" id="screen-scanner">
+            <div class="top-header">
+              <button class="icon-btn" type="button" data-go="home" aria-label="Kembali">
+                <svg class="ico" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+              </button>
+              <h3 class="app-name" style="font-size:16px">Scan Barcode ISBN</h3>
+              <span style="width:42px"></span>
+            </div>
+            <div class="viewfinder">
+              <div class="scan-box"><div class="scan-line"></div></div>
+              <span style="font-size:11px;margin-top:12px;opacity:.85">Arahkan ke barcode ISBN-13 / ISBN-10</span>
+            </div>
+            <div class="sim-panel">
+              <p><b>Simulasi Hasil Scan:</b></p>
+              <div class="sim-btns">
+                <button class="btn-primary" type="button" onclick="simulateScanSuccess()">ISBN Ketemu (Autofill)</button>
+                <button class="btn-secondary" type="button" onclick="simulateDuplicate()">Duplikat ISBN</button>
+                <button class="btn-secondary" type="button" onclick="simulateNotFound()">ISBN Tak Ketemu → Manual</button>
+              </div>
+            </div>
+            <div id="duplicateAlert" class="alert-box alert-warn" style="display:none">
+              <strong>ISBN sudah terdaftar!</strong> Buka detail buku agar tidak duplikat.
+            </div>
+            <div id="notFoundAlert" class="alert-box alert-err" style="display:none">
+              <strong>Metadata tidak ditemukan.</strong> <button class="chip" type="button" onclick="openFallbackManual()">Isi Manual</button>
+            </div>
+          </section>
+
+          <!-- LAYAR 3: FORM -->
+          <section class="screen" id="screen-form">
+            <div class="top-header">
+              <button class="icon-btn" type="button" data-go="home" aria-label="Batal">
+                <svg class="ico" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+              </button>
+              <h3 class="app-name" id="formTitle" style="font-size:16px">Tambah Buku</h3>
+              <span style="width:42px"></span>
+            </div>
+            <div class="form-card">
+              <div class="cover-preview-box">
+                <div id="formCoverSlot">
+                  <div class="gen-cover sz-md tone-sage">
+                    <div class="gen-cover-title">Negeri 5 Menara</div>
+                    <div class="gen-cover-author">Ahmad Fuadi</div>
+                  </div>
+                </div>
+                <div>
+                  <strong style="font-size:12px;display:block" id="coverStatusText">Generated Cover</strong>
+                  <span style="font-size:11px;color:var(--color-text-muted)">Otomatis terbentuk dari judul &amp; penulis.</span>
+                </div>
+              </div>
+              <div class="field"><label for="fIsbn">ISBN</label><input id="fIsbn" type="text" value="978-979-224-861-6"></div>
+              <div class="field"><label for="fTitle">Judul Buku *</label><input id="fTitle" type="text" value="Negeri 5 Menara" oninput="syncLiveCoverPreview()"></div>
+              <div class="field"><label for="fAuthor">Penulis</label><input id="fAuthor" type="text" value="Ahmad Fuadi" oninput="syncLiveCoverPreview()"></div>
+              <div class="field"><label for="fNotes">Catatan</label><textarea id="fNotes" placeholder="Rak penyimpanan atau ringkasan..."></textarea></div>
+            </div>
+            <button class="btn-primary" type="button" onclick="saveBookDemo()">Simpan Buku</button>
+          </section>
+
+          <!-- LAYAR 4: DETAIL -->
+          <section class="screen" id="screen-detail">
+            <div class="top-header">
+              <button class="icon-btn" type="button" data-go="home" aria-label="Kembali">
+                <svg class="ico" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+              </button>
+              <h3 class="app-name" style="font-size:16px">Detail Buku</h3>
+              <span style="width:42px"></span>
+            </div>
+            <div class="detail-hero">
+              <div id="dCoverSlot" style="margin-bottom:10px">
+                <div class="gen-cover sz-lg tone-sage">
+                  <div class="gen-cover-title">Negeri 5 Menara</div>
+                  <div class="gen-cover-author">Ahmad Fuadi</div>
+                </div>
+              </div>
+              <h4 id="dTitle" style="font-size:18px;margin:0 0 4px">Negeri 5 Menara</h4>
+              <p id="dAuthor" style="font-size:12px;color:var(--color-text-muted);margin:0 0 8px">Ahmad Fuadi</p>
+              <div class="badge-row">
+                <span class="badge b-reading" id="dReadBadge">Sedang Dibaca</span>
+                <span class="badge b-borrowed" id="dBorrowBadge" style="display:none">Dipinjam</span>
+              </div>
+            </div>
+            <div class="form-card">
+              <table class="info-table">
+                <tr><td>ISBN</td><td id="dIsbn">978-979-224-861-6</td></tr>
+                <tr><td>Penerbit</td><td id="dPub">Gramedia · 2009</td></tr>
+                <tr><td>Status Pinjam</td><td id="dBorrowInfo">Tersedia di rak pribadi</td></tr>
+                <tr><td>Catatan</td><td id="dNotes">Input manual — memakai generated cover.</td></tr>
+              </table>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:7px">
+              <button class="btn-outline-accent" type="button" onclick="openBorrowModal()"><span id="borrowActionLabel">Catat Dipinjam Teman</span></button>
+              <button class="btn-primary" id="returnBtn" style="display:none" type="button" onclick="markReturned()">Tandai Sudah Dikembalikan</button>
+              <button class="btn-danger" type="button" onclick="showToast('Buku dihapus');goScreen('home')">Hapus Buku</button>
+            </div>
+          </section>
+
+          <!-- LAYAR 5: SETELAN -->
+          <section class="screen" id="screen-states">
+            <div class="top-header">
+              <button class="icon-btn" type="button" data-go="home" aria-label="Kembali">
+                <svg class="ico" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+              </button>
+              <h3 class="app-name" style="font-size:16px">Setelan &amp; Update</h3>
+              <span style="width:42px"></span>
+            </div>
+            <div class="form-card">
+              <strong style="font-size:13px;display:block;margin-bottom:4px">Endpoint Google Apps Script</strong>
+              <input style="width:100%;min-height:38px;padding:6px 10px;border-radius:8px;border:1px solid var(--color-border);background:var(--color-background);color:var(--color-text);font-size:12px;margin-bottom:8px" type="url" value="https://script.google.com/macros/s/AKfycbx.../exec">
+              <button class="btn-secondary" type="button" onclick="showToast('Koneksi GAS App OK')">Uji Koneksi GAS</button>
+            </div>
+            <div class="form-card">
+              <strong style="font-size:13px;display:block;margin-bottom:6px">Pembaruan Aplikasi</strong>
+              <p style="font-size:12px;color:var(--color-text-muted);margin:0 0 8px">Versi terpasang: <code>1.1.0+2</code></p>
+              <button class="btn-primary" type="button" onclick="showToast('Mengecek version.json...')">Cek Pembaruan Sekarang</button>
+            </div>
+          </section>
+
+          <div class="modal-backdrop" id="borrowModal" role="dialog" aria-modal="true">
+            <div class="modal-sheet">
+              <div class="modal-head">
+                <strong style="font-size:14px">Catat Peminjaman</strong>
+                <button class="icon-btn" style="width:34px;height:34px" type="button" onclick="closeBorrowModal()" aria-label="Tutup">×</button>
+              </div>
+              <div class="field"><label for="mBorrower">Nama Peminjam *</label><input id="mBorrower" type="text" placeholder="Contoh: Raka Pratama"></div>
+              <div style="display:flex;gap:8px;margin-top:10px">
+                <button class="btn-secondary" type="button" onclick="closeBorrowModal()">Batal</button>
+                <button class="btn-primary" type="button" onclick="submitBorrowModal()">Simpan</button>
+              </div>
+            </div>
+          </div>
+
+          <nav class="bottom-nav" aria-label="Navigasi Mockup">
+            <button class="nav-item active" data-go="home" type="button">
+              <svg class="ico ico-nav" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+              <span class="nav-label">Beranda</span>
+            </button>
+            <button class="nav-item" data-go="scanner" type="button">
+              <svg class="ico ico-nav" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="12" x2="17" y2="12"/></svg>
+              <span class="nav-label">Pindai</span>
+            </button>
+            <button class="nav-item" data-go="form" type="button" onclick="openManualForm()">
+              <svg class="ico ico-nav" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              <span class="nav-label">Rak Buku</span>
+            </button>
+          </nav>
+        </main>
+      </div>
+    </div>
+  </div>
+
+<script>
+// Sinkronisasi info rilis dari version.json
+fetch('./version.json?t=' + Date.now())
+  .then(r => r.ok ? r.json() : Promise.reject())
+  .then(data => {
+    if (data.latest_version_name) {
+      document.getElementById('versionBadge').textContent =
+        `Rilis Terbaru: v${data.latest_version_name} (Build ${data.latest_build_number || 1})`;
+      document.getElementById('apkBtnLabel').textContent = `Unduh APK v${data.latest_version_name}`;
+    }
+    if (data.apk_url) document.getElementById('apkDownloadLink').href = data.apk_url;
+    if (data.release_page_url) document.getElementById('releasePageLink').href = data.release_page_url;
+    if (Array.isArray(data.changelog) && data.changelog.length) {
+      document.getElementById('changelogList').innerHTML =
+        data.changelog.map(item => `<li>${item}</li>`).join('');
+    }
+  })
+  .catch(() => {});
+
+// Sapaan waktu dinamis sesuai jam perangkat
+(function applyGreeting(){
+  const now = new Date();
+  const h = now.getHours();
+  const m = now.getMinutes();
+  const mins = h * 60 + m;
+  let greet = 'Selamat Malam';
+  if (mins >= 240 && mins <= 659) greet = 'Selamat Pagi';
+  else if (mins >= 660 && mins <= 899) greet = 'Selamat Siang';
+  else if (mins >= 900 && mins <= 1109) greet = 'Selamat Sore';
+  document.getElementById('dynamicGreetingTitle').textContent = greet;
+  document.getElementById('clockLabel').textContent =
+    String(h).padStart(2,'0') + ':' + String(m).padStart(2,'0');
+})();
+
+function goScreen(id){
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const target = document.getElementById('screen-' + id);
+  if (target) { target.classList.add('active'); target.scrollTop = 0; }
+  document.querySelectorAll('[data-go]').forEach(el => {
+    if (el.classList.contains('nav-item') || el.parentElement.classList.contains('screen-tabs')){
+      el.classList.toggle('active', el.dataset.go === id);
+    }
+  });
+}
+document.querySelectorAll('[data-go]').forEach(btn => {
+  btn.addEventListener('click', () => goScreen(btn.dataset.go));
+});
+
+function scrollToCollection(){
+  goScreen('home');
+  setTimeout(() => {
+    const el = document.getElementById('collectionSection');
+    if (el) el.scrollIntoView({behavior:'smooth', block:'start'});
+  }, 50);
+}
+
+document.getElementById('themeBtn').addEventListener('click', () => {
+  const root = document.documentElement;
+  const toDark = root.dataset.theme !== 'dark';
+  root.dataset.theme = toDark ? 'dark' : 'light';
+  document.getElementById('themeBtnTxt').textContent = toDark ? 'Mode Terang' : 'Mode Gelap';
+});
+
+function setFontMode(mode){
+  document.documentElement.dataset.font = mode;
+  document.getElementById('fontSansBtn').classList.toggle('active', mode === 'sans');
+  document.getElementById('fontSerifBtn').classList.toggle('active', mode === 'serif');
+}
+document.getElementById('fontSansBtn').onclick = () => setFontMode('sans');
+document.getElementById('fontSerifBtn').onclick = () => setFontMode('serif');
+
+let toastTimer;
+function showToast(msg){
+  const t = document.getElementById('toastMsg');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+function renderGeneratedCover(sizeClass, tone, title, author){
+  return `<div class="gen-cover ${sizeClass} ${tone}">
+    <div class="gen-cover-title">${title || 'Judul Buku'}</div>
+    <div class="gen-cover-author">${author || 'Penulis'}</div>
+  </div>`;
+}
+
+let formHasCoverUrl = false;
+function syncLiveCoverPreview(){
+  if (formHasCoverUrl) return;
+  const t = document.getElementById('fTitle').value.trim() || 'Judul Buku';
+  const a = document.getElementById('fAuthor').value.trim() || 'Penulis';
+  document.getElementById('formCoverSlot').innerHTML = renderGeneratedCover('sz-md', 'tone-sage', t, a);
+}
+
+function simulateScanSuccess(){
+  document.getElementById('duplicateAlert').style.display = 'none';
+  document.getElementById('notFoundAlert').style.display = 'none';
+  formHasCoverUrl = true;
+  document.getElementById('formTitle').textContent = 'Tambah (Autofill ISBN)';
+  document.getElementById('fIsbn').value = '978-602-063-317-6';
+  document.getElementById('fTitle').value = 'Atomic Habits';
+  document.getElementById('fAuthor').value = 'James Clear';
+  document.getElementById('formCoverSlot').innerHTML = `<div class="real-cover" style="width:64px;height:92px;background:linear-gradient(155deg,#C86D44 0%,#7A3318 100%)"><span class="real-cover-tag">Cover</span></div>`;
+  document.getElementById('coverStatusText').textContent = 'Sampul dari Google Books';
+  showToast('Metadata terisi otomatis!');
+  goScreen('form');
+}
+function simulateDuplicate(){
+  document.getElementById('notFoundAlert').style.display = 'none';
+  document.getElementById('duplicateAlert').style.display = 'block';
+}
+function simulateNotFound(){
+  document.getElementById('duplicateAlert').style.display = 'none';
+  document.getElementById('notFoundAlert').style.display = 'block';
+}
+function openFallbackManual(){
+  formHasCoverUrl = false;
+  document.getElementById('formTitle').textContent = 'Tambah (Isi Manual)';
+  document.getElementById('fIsbn').value = '978-602-000-111-2';
+  document.getElementById('fTitle').value = '';
+  document.getElementById('fAuthor').value = '';
+  document.getElementById('formCoverSlot').innerHTML = renderGeneratedCover('sz-md', 'tone-sage', 'Judul Buku', 'Penulis');
+  document.getElementById('coverStatusText').textContent = 'Generated Cover';
+  goScreen('form');
+}
+function openManualForm(){
+  formHasCoverUrl = false;
+  document.getElementById('formTitle').textContent = 'Tambah Buku';
+  document.getElementById('fIsbn').value = '';
+  document.getElementById('fTitle').value = '';
+  document.getElementById('fAuthor').value = '';
+  document.getElementById('formCoverSlot').innerHTML = renderGeneratedCover('sz-md', 'tone-sage', 'Judul Buku', 'Penulis');
+  document.getElementById('coverStatusText').textContent = 'Generated Cover';
+  goScreen('form');
+}
+function saveBookDemo(){
+  const title = document.getElementById('fTitle').value.trim();
+  if (!title) { showToast('Judul buku wajib diisi!'); return; }
+  showToast('Tersimpan ke Google Sheets!');
+  goScreen('home');
+}
+
+let currentBook = {};
+function openDetail(title, author, isbn, pub, readStatus, isBorrowed, borrower, bDate, notes, tone, hasCoverUrl){
+  currentBook = {title, author, isbn, pub, readStatus, isBorrowed, borrower, bDate, notes, tone, hasCoverUrl};
+  document.getElementById('dTitle').textContent = title;
+  document.getElementById('dAuthor').textContent = author;
+  document.getElementById('dIsbn').textContent = isbn;
+  document.getElementById('dPub').textContent = pub;
+  document.getElementById('dReadBadge').textContent = readStatus;
+  document.getElementById('dNotes').textContent = notes || '-';
+  const slot = document.getElementById('dCoverSlot');
+  slot.innerHTML = hasCoverUrl
+    ? `<div class="real-cover" style="width:110px;height:156px;background:linear-gradient(155deg,#C86D44 0%,#7A3318 100%)"><span class="real-cover-tag">Cover</span></div>`
+    : renderGeneratedCover('sz-lg', tone, title, author);
+  syncDetailBorrowUI();
+  goScreen('detail');
+}
+function syncDetailBorrowUI(){
+  const bBadge = document.getElementById('dBorrowBadge');
+  const bInfo = document.getElementById('dBorrowInfo');
+  const retBtn = document.getElementById('returnBtn');
+  const actLbl = document.getElementById('borrowActionLabel');
+  if (currentBook.isBorrowed){
+    bBadge.style.display = 'inline-block';
+    bBadge.textContent = 'Dipinjam: ' + currentBook.borrower;
+    bInfo.textContent = 'Dipinjam ' + currentBook.borrower + (currentBook.bDate ? ' (' + currentBook.bDate + ')' : '');
+    retBtn.style.display = 'inline-flex';
+    actLbl.textContent = 'Ubah Info Peminjam';
+  } else {
+    bBadge.style.display = 'none';
+    bInfo.textContent = 'Tersedia di rak pribadi';
+    retBtn.style.display = 'none';
+    actLbl.textContent = 'Catat Dipinjam Teman';
+  }
+}
+function openBorrowModal(){
+  document.getElementById('mBorrower').value = currentBook.borrower || '';
+  document.getElementById('borrowModal').classList.add('open');
+}
+function closeBorrowModal(){
+  document.getElementById('borrowModal').classList.remove('open');
+}
+function submitBorrowModal(){
+  const name = document.getElementById('mBorrower').value.trim();
+  if (!name) { showToast('Nama peminjam wajib diisi!'); return; }
+  currentBook.isBorrowed = true;
+  currentBook.borrower = name;
+  currentBook.bDate = '2026-12-16';
+  syncDetailBorrowUI();
+  closeBorrowModal();
+  showToast('Status pinjam diperbarui');
+}
+function markReturned(){
+  currentBook.isBorrowed = false;
+  currentBook.borrower = '';
+  currentBook.bDate = '';
+  syncDetailBorrowUI();
+  showToast('Buku sudah dikembalikan');
+}
+
+let activeFilter = 'all';
+document.querySelectorAll('#filterChips .chip').forEach(ch => {
+  ch.addEventListener('click', () => {
+    document.querySelectorAll('#filterChips .chip').forEach(c => c.classList.remove('active'));
+    ch.classList.add('active');
+    activeFilter = ch.dataset.filter;
+    filterBooks();
+  });
+});
+function filterBooks(){
+  const q = document.getElementById('searchInput').value.toLowerCase().trim();
+  document.querySelectorAll('#bookList .book-card').forEach(card => {
+    const matchText = !q || card.dataset.search.includes(q);
+    const matchFilter = activeFilter === 'all' ||
+      (activeFilter === 'borrowed' && card.dataset.borrowed === 'true') ||
+      (activeFilter !== 'borrowed' && card.dataset.status === activeFilter);
+    card.style.display = (matchText && matchFilter) ? 'flex' : 'none';
+  });
+}
+</script>
+</body>
+</html>
