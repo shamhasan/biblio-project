@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../../core/router/app_router.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_tokens.dart';
@@ -21,22 +24,55 @@ class SettingsPage extends ConsumerWidget {
         AppTokens.space16,
         AppTokens.space12,
         AppTokens.space16,
-        98.0,
+        AppTokens.space24,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          SizedBox(
-            height: AppTokens.minTouchTarget,
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: Text(
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: <Widget>[
+              Semantics(
+                button: true,
+                label: 'Kembali',
+                child: InkWell(
+                  key: const Key('settings_back_button'),
+                  onTap: () {
+                    if (context.canPop()) {
+                      context.pop();
+                    } else {
+                      context.go(AppRoutes.home);
+                    }
+                  },
+                  borderRadius: BorderRadius.circular(AppTokens.radiusFull),
+                  child: Container(
+                    width: AppTokens.minTouchTarget,
+                    height: AppTokens.minTouchTarget,
+                    decoration: BoxDecoration(
+                      color: context.appColors.surface,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: context.appColors.border),
+                    ),
+                    alignment: Alignment.center,
+                    child: Icon(
+                      Icons.arrow_back_outlined,
+                      size: 18,
+                      color: context.appColors.text,
+                    ),
+                  ),
+                ),
+              ),
+              Text(
                 'Setelan Tampilan',
-                style: textTheme.headlineMedium?.copyWith(
+                style: textTheme.titleLarge?.copyWith(
                   fontWeight: FontWeight.w700,
                 ),
               ),
-            ),
+              const SizedBox(
+                width: AppTokens.minTouchTarget,
+                height: AppTokens.minTouchTarget,
+              ),
+            ],
           ),
           const SizedBox(height: AppTokens.space16),
 
