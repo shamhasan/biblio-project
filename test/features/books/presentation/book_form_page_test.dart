@@ -258,15 +258,7 @@ void main() {
       expect(find.byType(FloatingBottomNav), findsOneWidget);
       expect(find.byIcon(Icons.arrow_back_outlined), findsNothing);
 
-      // 3. Pindah ke Setelan (/settings): FloatingBottomNav tampil, tidak ada tombol arrow_back
-      await tester.tap(find.text('Setelan'));
-      await tester.pumpAndSettle();
-
-      expect(find.text('Setelan Tampilan'), findsOneWidget);
-      expect(find.byType(FloatingBottomNav), findsOneWidget);
-      expect(find.byIcon(Icons.arrow_back_outlined), findsNothing);
-
-      // 4. Kembali ke Beranda (/), lalu buka /book/form via "+ Tambah Manual"
+      // 3. Kembali ke Beranda (/), lalu buka /book/form via "+ Tambah Manual"
       await tester.tap(find.text('Beranda'));
       await tester.pumpAndSettle();
 

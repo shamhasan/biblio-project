@@ -26,9 +26,8 @@ abstract final class AppRoutes {
   static bool isNavbarRoute(String path) {
     final normalized = path.trim().isEmpty ? home : path.trim();
     return normalized == home ||
-        normalized == bookshelf ||
         normalized == scanner ||
-        normalized == settings;
+        normalized == bookshelf;
   }
 }
 
@@ -102,14 +101,11 @@ class AppNavigationShell extends StatelessWidget {
   bool get _showBottomNav => AppRoutes.isNavbarRoute(location);
 
   int get _activeIndex {
-    if (location == AppRoutes.bookshelf) {
+    if (location == AppRoutes.scanner) {
       return 1;
     }
-    if (location == AppRoutes.scanner) {
+    if (location == AppRoutes.bookshelf) {
       return 2;
-    }
-    if (location == AppRoutes.settings) {
-      return 3;
     }
     return 0;
   }
@@ -119,11 +115,9 @@ class AppNavigationShell extends StatelessWidget {
       case 0:
         context.go(AppRoutes.home);
       case 1:
-        context.go(AppRoutes.bookshelf);
-      case 2:
         context.go(AppRoutes.scanner);
-      case 3:
-        context.go(AppRoutes.settings);
+      case 2:
+        context.go(AppRoutes.bookshelf);
     }
   }
 

@@ -52,25 +52,57 @@ class GoogleBooksDataSource {
         normalizedIsbn: normalizedIsbn,
       );
       if (parsed != null) {
-        return parsed;
+        return await _enrichPartialMetadata(parsed, normalizedIsbn);
       }
 
       // Jika Google Books mengembalikan totalItems == 0, coba fallback ke OpenLibrary
       return await _lookupFromOpenLibraryFallback(normalizedIsbn);
     } on DioException catch (dioError) {
+      // Coba fallback ke OpenLibrary pada rate-limit, timeout, maupun error server Google Books
+      final fallbackResult =
+          await _lookupFromOpenLibraryFallback(normalizedIsbn);
+      if (fallbackResult != null) {
+        return fallbackResult;
+      }
       if (_isQuotaOrRateLimitError(dioError)) {
-        // Jika kuota Google Books API habis (HTTP 429 / 403), jalankan fallback OpenLibrary
-        final fallbackResult =
-            await _lookupFromOpenLibraryFallback(normalizedIsbn);
-        if (fallbackResult != null) {
-          return fallbackResult;
-        }
         return null;
       }
       throw ErrorMapper.mapException(dioError);
     } catch (error) {
       throw ErrorMapper.mapException(error);
     }
+  }
+
+  /// Jika Google Books menemukan buku tetapi beberapa field opsional kosong,
+  /// coba lengkapi secara best-effort dari OpenLibrary.
+  Future<BookMetadata> _enrichPartialMetadata(
+    BookMetadata primary,
+    String normalizedIsbn,
+  ) async {
+    final needsEnrichment = primary.publisher.isEmpty ||
+        primary.publishedYear.isEmpty ||
+        primary.coverUrl.isEmpty;
+    if (!needsEnrichment) {
+      return primary;
+    }
+
+    final fallback = await _lookupFromOpenLibraryFallback(normalizedIsbn);
+    if (fallback == null) {
+      return primary;
+    }
+
+    return BookMetadata(
+      isbn: primary.isbn,
+      title: primary.title,
+      authors: primary.authors.isNotEmpty ? primary.authors : fallback.authors,
+      publisher:
+          primary.publisher.isNotEmpty ? primary.publisher : fallback.publisher,
+      publishedYear: primary.publishedYear.isNotEmpty
+          ? primary.publishedYear
+          : fallback.publishedYear,
+      coverUrl:
+          primary.coverUrl.isNotEmpty ? primary.coverUrl : fallback.coverUrl,
+    );
   }
 
   BookMetadata? _parseGoogleBooksResponse({

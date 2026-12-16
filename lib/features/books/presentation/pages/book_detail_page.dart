@@ -39,8 +39,95 @@ class BookDetailPage extends ConsumerStatefulWidget {
 class _BookDetailPageState extends ConsumerState<BookDetailPage> {
   bool _isReturning = false;
   bool _isDeleting = false;
+  bool _isRefreshingMetadata = false;
 
-  bool get _isMutating => _isReturning || _isDeleting;
+  bool get _isMutating =>
+      _isReturning || _isDeleting || _isRefreshingMetadata;
+
+  bool _needsMetadataRefresh(Book book) {
+    if (book.isbn.trim().isEmpty) return false;
+    return book.coverUrl.trim().isEmpty ||
+        book.publisher.trim().isEmpty ||
+        book.publishedYear.trim().isEmpty;
+  }
+
+  Future<void> _refreshMetadataByIsbn(Book book) async {
+    if (_isMutating || book.isbn.trim().isEmpty) return;
+
+    setState(() => _isRefreshingMetadata = true);
+    try {
+      final metadata =
+          await ref.read(bookRepositoryProvider).lookupBookByIsbn(book.isbn);
+      if (!mounted) return;
+
+      if (metadata == null) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            const SnackBar(
+              content: Text(
+                'Sampul & info tambahan belum ditemukan di katalog online.',
+              ),
+            ),
+          );
+        return;
+      }
+
+      final nextCover = book.coverUrl.trim().isEmpty
+          ? metadata.coverUrl.trim()
+          : book.coverUrl;
+      final nextPublisher = book.publisher.trim().isEmpty
+          ? metadata.publisher.trim()
+          : book.publisher;
+      final nextYear = book.publishedYear.trim().isEmpty
+          ? metadata.publishedYear.trim()
+          : book.publishedYear;
+
+      final hasUpdates = nextCover != book.coverUrl ||
+          nextPublisher != book.publisher ||
+          nextYear != book.publishedYear;
+
+      if (!hasUpdates) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            const SnackBar(
+              content: Text('Tidak ada info tambahan baru yang tersedia.'),
+            ),
+          );
+        return;
+      }
+
+      final updatedBook = book.copyWith(
+        coverUrl: nextCover,
+        publisher: nextPublisher,
+        publishedYear: nextYear,
+        updatedAt: DateTime.now().toUtc().toIso8601String(),
+      );
+      await ref.read(booksProvider.notifier).editBook(updatedBook);
+
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          const SnackBar(
+            content: Text('Sampul & info buku berhasil diperbarui.'),
+          ),
+        );
+    } catch (error) {
+      if (!mounted) return;
+      final message = error is AppException
+          ? error.message
+          : 'Gagal mencari info buku. Coba lagi nanti.';
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(message)));
+    } finally {
+      if (mounted) {
+        setState(() => _isRefreshingMetadata = false);
+      }
+    }
+  }
 
   void _handleBack({bool force = false}) {
     if (_isMutating && !force) return;
@@ -374,6 +461,30 @@ class _BookDetailPageState extends ConsumerState<BookDetailPage> {
                           coverUrl: book.coverUrl,
                           size: BookCoverSize.large,
                         ),
+                        if (_needsMetadataRefresh(book)) ...<Widget>[
+                          const SizedBox(height: AppTokens.space8),
+                          TextButton.icon(
+                            key: const Key('detail_refresh_metadata_button'),
+                            onPressed: _isMutating
+                                ? null
+                                : () => _refreshMetadataByIsbn(book),
+                            icon: _isRefreshingMetadata
+                                ? SizedBox(
+                                    width: 14,
+                                    height: 14,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      color: palette.primary,
+                                    ),
+                                  )
+                                : const Icon(Icons.refresh_outlined, size: 16),
+                            label: Text(
+                              _isRefreshingMetadata
+                                  ? 'Mencari...'
+                                  : 'Cari Sampul & Info',
+                            ),
+                          ),
+                        ],
                         const SizedBox(height: AppTokens.space12),
                         Text(
                           book.title,

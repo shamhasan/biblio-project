@@ -137,22 +137,19 @@ void main() {
       expect(find.text('Beranda'), findsOneWidget);
       expect(find.text('Rak Buku'), findsOneWidget);
       expect(find.text('Pindai'), findsOneWidget);
-      expect(find.text('Setelan'), findsOneWidget);
-
       // Pastikan ikon menu_book_outlined yang kaku tidak digunakan
       expect(find.byIcon(Icons.menu_book_outlined), findsNothing);
       expect(find.byIcon(Icons.home_outlined), findsOneWidget);
       expect(find.byIcon(Icons.bookmarks_outlined), findsOneWidget);
 
-      // Ketuk tab "Pindai" (index 2)
+      // Ketuk tab "Pindai" (index 1, posisi tengah)
       await tester.tap(find.text('Pindai'));
       await tester.pumpAndSettle();
 
-      expect(activeTab, 2);
+      expect(activeTab, 1);
       expect(find.text('Beranda'), findsOneWidget);
-      expect(find.text('Rak Buku'), findsOneWidget);
       expect(find.text('Pindai'), findsOneWidget);
-      expect(find.text('Setelan'), findsOneWidget);
+      expect(find.text('Rak Buku'), findsOneWidget);
     });
   });
 }

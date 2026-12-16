@@ -229,8 +229,8 @@ void main() {
       await tester.pump(const Duration(seconds: 4));
       await tester.pumpAndSettle();
 
-      // 7. Navigasi ke Setelan & Ubah Preferensi Tema/Font (F-13)
-      await tester.tap(find.text('Setelan'));
+      // 7. Navigasi ke Setelan via ikon di HomePage & Ubah Preferensi Tema/Font (F-13)
+      await tester.tap(find.byIcon(Icons.settings_outlined));
       await tester.pumpAndSettle();
 
       expect(find.text('Setelan Tampilan'), findsOneWidget);

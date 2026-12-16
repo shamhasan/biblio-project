@@ -467,7 +467,7 @@ class _BookFormPageState extends ConsumerState<BookFormPage> {
                             keyboardType: TextInputType.text,
                             style: textTheme.bodyMedium,
                             decoration: const InputDecoration(
-                              hintText: 'Nama penerbit',
+                              hintText: 'Contoh: Gramedia',
                             ),
                           ),
                         ],
@@ -492,7 +492,7 @@ class _BookFormPageState extends ConsumerState<BookFormPage> {
                             ],
                             style: textTheme.bodyMedium,
                             decoration: const InputDecoration(
-                              hintText: '2024',
+                              hintText: 'Contoh: 2024',
                             ),
                           ),
                         ],
