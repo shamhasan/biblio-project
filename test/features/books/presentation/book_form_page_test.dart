@@ -140,6 +140,14 @@ void main() {
         find.byKey(const Key('book_form_author_input')),
         'Henry Manampiring',
       );
+      await tester.enterText(
+        find.byKey(const Key('book_form_publisher_input')),
+        'Kompas Penerbit Buku',
+      );
+      await tester.enterText(
+        find.byKey(const Key('book_form_published_year_input')),
+        '2018',
+      );
       await tester.pumpAndSettle();
 
       final coverFinder = find.byType(GeneratedBookCover);
@@ -169,6 +177,8 @@ void main() {
               as Book;
       expect(captured.title, 'Filosofi Teras');
       expect(captured.authors, 'Henry Manampiring');
+      expect(captured.publisher, 'Kompas Penerbit Buku');
+      expect(captured.publishedYear, '2018');
       expect(captured.isbn, '9786024125189');
 
       // Pastikan otomatis pindah ke HomeDestination
