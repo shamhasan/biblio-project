@@ -23,7 +23,7 @@ Future<void> main() async {
           return BookRepositoryImpl(
             gasDataSource: GasBookDataSource(
               dio: dio,
-              getGasUrl: () => ref.read(settingsProvider).gasWebAppUrl,
+              getGasUrl: () => ref.read(appPreferencesProvider).readEndpoint(),
             ),
             googleBooksDataSource: GoogleBooksDataSource(dio: dio),
           );

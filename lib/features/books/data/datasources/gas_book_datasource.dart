@@ -30,6 +30,27 @@ class GasBookDataSource {
     return url;
   }
 
+  /// `GET <GAS_WEB_APP_URL>?action=ping` untuk menguji koneksi endpoint GAS.
+  Future<void> pingEndpoint(String url) async {
+    final targetUrl = url.trim();
+    if (targetUrl.isEmpty) {
+      throw const EmptyGasUrlException();
+    }
+    try {
+      final response = await _dio.get<dynamic>(
+        targetUrl,
+        queryParameters: const <String, dynamic>{'action': 'ping'},
+        options: Options(
+          sendTimeout: const Duration(seconds: 10),
+          receiveTimeout: const Duration(seconds: 10),
+        ),
+      );
+      _parseEnvelope(response.data);
+    } catch (error) {
+      throw ErrorMapper.mapException(error);
+    }
+  }
+
   /// `GET <GAS_WEB_APP_URL>?action=list`
   Future<List<BookModel>> fetchBooks() async {
     final gasUrl = _requireGasUrl();
@@ -146,6 +167,14 @@ class GasBookDataSource {
     if (rawData is Map<String, dynamic>) {
       jsonMap = rawData;
     } else if (rawData is String) {
+      final trimmed = rawData.trimLeft().toLowerCase();
+      if (trimmed.startsWith('<!doctype') ||
+          trimmed.startsWith('<html') ||
+          trimmed.startsWith('<')) {
+        throw const ServerException(
+          'Respons server bukan JSON (terdeteksi halaman HTML/login). Pastikan Web App GAS di-deploy dengan akses "Anyone".',
+        );
+      }
       final decoded = jsonDecode(rawData);
       if (decoded is! Map<String, dynamic>) {
         throw const FormatException('Envelope JSON bukan objek Map');

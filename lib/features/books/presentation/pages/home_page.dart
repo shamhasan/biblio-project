@@ -12,6 +12,7 @@ import '../../../../core/utils/greeting_helper.dart';
 import '../../../../core/widgets/error_retry_view.dart';
 import '../../../../core/widgets/update_available_dialog.dart';
 import '../../../settings/presentation/providers/app_update_provider.dart';
+import '../../../settings/presentation/providers/settings_provider.dart';
 import '../../domain/entities/book.dart';
 import '../../domain/entities/book_form_args.dart';
 import '../providers/books_provider.dart';
@@ -44,7 +45,11 @@ class _HomePageState extends ConsumerState<HomePage>
   @override
   void initState() {
     super.initState();
-    _fullGreeting = GreetingHelper.getGreeting(widget.nowOverride);
+    final baseGreeting = GreetingHelper.getGreeting(widget.nowOverride);
+    final userName = ref.read(appPreferencesProvider).readUserName();
+    _fullGreeting = userName.isNotEmpty
+        ? '$baseGreeting, $userName'
+        : baseGreeting;
     _typewriterController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1800),
@@ -65,8 +70,9 @@ class _HomePageState extends ConsumerState<HomePage>
 
   Future<void> _checkAppUpdate() async {
     if (!mounted) return;
-    final result =
-        await ref.read(appUpdateProvider.notifier).checkForUpdate(silent: true);
+    final result = await ref
+        .read(appUpdateProvider.notifier)
+        .checkForUpdate(silent: true);
     if (mounted && result != null && result.hasUpdate) {
       await UpdateAvailableDialog.show(context, result: result);
     }
