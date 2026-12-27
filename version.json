@@ -1,15 +1,15 @@
 {
   "app_name": "Biblio",
-  "latest_version_name": "1.1.0",
-  "latest_build_number": 2002,
+  "latest_version_name": "1.2.0",
+  "latest_build_number": 2,
   "min_supported_build_number": 1,
   "released_at": "2026-12-16",
-  "apk_url": "https://github.com/shamhasan/biblio-project/releases/download/v1.1.0%2B2002/biblio-v1.1.0.apk",
-  "release_page_url": "https://github.com/shamhasan/biblio-project/releases/tag/v1.1.0%2B2002",
+  "apk_url": "https://github.com/shamhasan/biblio-project/releases/download/v1.2.0%2B2/biblio-v1.2.0.apk",
+  "release_page_url": "https://github.com/shamhasan/biblio-project/releases/tag/v1.2.0%2B2",
   "changelog": [
-    "Penambahan input Penerbit & Tahun Terbit pada form tambah dan edit buku",
-    "Penyederhanaan navbar bawah menjadi 3 tab (Beranda, Pindai di tengah, Rak Buku)",
-    "Fitur Cari Sampul & Info otomatis berdasarkan ISBN di halaman Detail Buku",
-    "Optimalisasi fallback pencarian ISBN (Google Books + OpenLibrary)"
+    "Migrasi ke arsitektur BYO-Backend dengan input dan penyimpanan URL Google Apps Script Web App (/exec) milik pengguna",
+    "Penambahan halaman setup endpoint serta uji koneksi otomatis via GET ?action=ping",
+    "Pengelolaan endpoint aktif (ganti, uji ulang, dan putus koneksi) di halaman Setelan",
+    "Normalisasi perbandingan build number per ABI (--split-per-abi) pada pengecekan pembaruan"
   ]
 }
