@@ -1,13 +1,17 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 
+import '../../../../core/error/app_exception.dart';
 import '../../../../core/router/app_router.dart';
-
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/update_available_dialog.dart';
+import '../../../books/data/datasources/gas_book_datasource.dart';
+import '../../../books/presentation/providers/books_provider.dart';
 import '../providers/app_update_provider.dart';
 import '../providers/settings_provider.dart';
 
@@ -233,15 +237,119 @@ class SettingsPage extends ConsumerWidget {
             },
           ),
 
+          const SizedBox(height: AppTokens.space12),
+
+          // Kartu 4: Koneksi Backend (BYO-Backend GAS)
+          Consumer(
+            builder: (context, ref, _) {
+              final prefs = ref.watch(appPreferencesProvider);
+              final activeEndpoint = prefs.readEndpoint();
+
+              return _SettingsSectionCard(
+                title: 'Koneksi Backend (GAS)',
+                subtitle: activeEndpoint.isEmpty
+                    ? 'Belum ada endpoint terhubung.'
+                    : activeEndpoint,
+                child: Wrap(
+                  spacing: AppTokens.space8,
+                  runSpacing: AppTokens.space8,
+                  children: <Widget>[
+                    OutlinedButton.icon(
+                      key: const Key('settings_change_gas_button'),
+                      onPressed: () =>
+                          context.push('${AppRoutes.gasSetup}?edit=1'),
+                      icon: const Icon(Icons.edit_outlined, size: 16),
+                      label: const Text('Ganti URL'),
+                    ),
+                    OutlinedButton.icon(
+                      key: const Key('settings_test_gas_button'),
+                      onPressed: activeEndpoint.isEmpty
+                          ? null
+                          : () async {
+                              try {
+                                final ds = GasBookDataSource(
+                                  dio: Dio(),
+                                  getGasUrl: () => activeEndpoint,
+                                );
+                                await ds.pingEndpoint(activeEndpoint);
+                                if (!context.mounted) return;
+                                ScaffoldMessenger.of(context)
+                                  ..hideCurrentSnackBar()
+                                  ..showSnackBar(
+                                    const SnackBar(
+                                      content: Text('Koneksi GAS aktif & OK.'),
+                                    ),
+                                  );
+                              } catch (error) {
+                                if (!context.mounted) return;
+                                final msg = error is AppException
+                                    ? error.message
+                                    : 'Koneksi GAS gagal.';
+                                ScaffoldMessenger.of(context)
+                                  ..hideCurrentSnackBar()
+                                  ..showSnackBar(SnackBar(content: Text(msg)));
+                              }
+                            },
+                      icon: const Icon(Icons.wifi_tethering_outlined, size: 16),
+                      label: const Text('Uji Koneksi'),
+                    ),
+                    OutlinedButton.icon(
+                      key: const Key('settings_disconnect_gas_button'),
+                      onPressed: activeEndpoint.isEmpty
+                          ? null
+                          : () async {
+                              await prefs.clearEndpoint();
+                              ref.invalidate(booksProvider);
+                              if (!context.mounted) return;
+                              context.go(AppRoutes.gasSetup);
+                            },
+                      icon: Icon(
+                        Icons.link_off_outlined,
+                        size: 16,
+                        color: context.appColors.error,
+                      ),
+                      label: Text(
+                        'Putus Koneksi',
+                        style: TextStyle(color: context.appColors.error),
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
+
           Center(
             child: Padding(
               padding: const EdgeInsets.all(16.0),
-              child: Text(
-                "Build and Developed by - Sham",
-                style: textTheme.labelLarge?.copyWith(
-                  color: AppColors.neutral500,
-                  fontStyle: FontStyle.italic,
-                ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  Text(
+                    "Build and Developed by - Sham",
+                    style: textTheme.labelLarge?.copyWith(
+                      color: AppColors.neutral500,
+                      fontStyle: FontStyle.italic,
+                    ),
+                  ),
+                  const SizedBox(height: AppTokens.space4),
+                  FutureBuilder<PackageInfo>(
+                    future: PackageInfo.fromPlatform(),
+                    builder: (context, snapshot) {
+                      if (!snapshot.hasData) return const SizedBox.shrink();
+                      final info = snapshot.data!;
+                      final rawBuild =
+                          int.tryParse(info.buildNumber.trim()) ?? 0;
+                      final build = rawBuild % 1000;
+                      return Text(
+                        'v${info.version} (Build $build)',
+                        style: textTheme.labelSmall?.copyWith(
+                          color: AppColors.neutral500,
+                        ),
+                      );
+                    },
+                  ),
+                ],
               ),
             ),
           ),

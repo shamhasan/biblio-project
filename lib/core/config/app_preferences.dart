@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../constants/api_constants.dart';
 import '../theme/app_typography.dart';
 
 /// Wrapper untuk membaca dan menyimpan preferensi pengguna ke `SharedPreferences`
@@ -14,21 +13,43 @@ class AppPreferences {
 
   final SharedPreferences _prefs;
 
-  static const String keyGasWebAppUrl = 'gas_web_app_url';
+  static const String keyGasEndpointUrl = 'biblio_gas_endpoint_url';
+  static const String keyGasWebAppUrl = keyGasEndpointUrl;
+  static const String keyUserName = 'biblio_user_name';
   static const String keyThemeMode = 'theme_mode';
   static const String keyFontFamily = 'font_family';
 
-  String getGasWebAppUrl() {
-    final stored = _prefs.getString(keyGasWebAppUrl)?.trim();
-    if (stored != null && stored.isNotEmpty) {
-      return stored;
-    }
-    return ApiConstants.defaultGasWebAppUrl;
+  static final RegExp _gasUrlRegex = RegExp(
+    r'^https:\/\/script\.google\.com\/macros\/s\/[^\/\s]+\/exec(?:\?.*)?$',
+  );
+
+  static bool isValidGasEndpoint(String url) {
+    return _gasUrlRegex.hasMatch(url.trim());
   }
 
-  Future<void> setGasWebAppUrl(String url) async {
-    await _prefs.setString(keyGasWebAppUrl, url.trim());
+  String readUserName() {
+    return (_prefs.getString(keyUserName) ?? '').trim();
   }
+
+  Future<void> saveUserName(String name) async {
+    await _prefs.setString(keyUserName, name.trim());
+  }
+
+  String readEndpoint() {
+    return (_prefs.getString(keyGasEndpointUrl) ?? '').trim();
+  }
+
+  Future<void> saveEndpoint(String url) async {
+    await _prefs.setString(keyGasEndpointUrl, url.trim());
+  }
+
+  Future<void> clearEndpoint() async {
+    await _prefs.remove(keyGasEndpointUrl);
+  }
+
+  String getGasWebAppUrl() => readEndpoint();
+
+  Future<void> setGasWebAppUrl(String url) => saveEndpoint(url);
 
   ThemeMode getThemeMode() {
     final raw = _prefs.getString(keyThemeMode);

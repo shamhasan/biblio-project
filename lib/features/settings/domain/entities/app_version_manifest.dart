@@ -64,15 +64,19 @@ class UpdateCheckResult {
     required String currentVersionName,
     required int currentBuildNumber,
   }) {
-    final hasUpdate = manifest.latestBuildNumber > currentBuildNumber;
+    final normalizedCurrent = currentBuildNumber % 1000;
+    final normalizedLatest = manifest.latestBuildNumber % 1000;
+    final normalizedMin = manifest.minSupportedBuildNumber % 1000;
+
+    final hasUpdate = normalizedLatest > normalizedCurrent;
     final isForceUpdate = hasUpdate &&
-        manifest.minSupportedBuildNumber > 0 &&
-        currentBuildNumber < manifest.minSupportedBuildNumber;
+        normalizedMin > 0 &&
+        normalizedCurrent < normalizedMin;
 
     return UpdateCheckResult(
       manifest: manifest,
       currentVersionName: currentVersionName,
-      currentBuildNumber: currentBuildNumber,
+      currentBuildNumber: normalizedCurrent,
       hasUpdate: hasUpdate,
       isForceUpdate: isForceUpdate,
     );

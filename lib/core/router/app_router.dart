@@ -8,7 +8,10 @@ import '../../features/books/presentation/pages/book_form_page.dart';
 import '../../features/books/presentation/pages/bookshelf_page.dart';
 import '../../features/books/presentation/pages/home_page.dart';
 import '../../features/books/presentation/pages/scanner_page.dart';
+import '../../features/settings/presentation/pages/gas_setup_page.dart';
 import '../../features/settings/presentation/pages/settings_page.dart';
+import '../../features/settings/presentation/providers/settings_provider.dart';
+import '../config/app_preferences.dart';
 import '../widgets/floating_bottom_nav.dart';
 
 /// Konstanta path rute `go_router` sesuai `@docs/ARCHITECTURE.md` dan `D-013`.
@@ -19,6 +22,7 @@ abstract final class AppRoutes {
   static const String bookForm = '/book/form';
   static const String bookDetailPattern = '/book/:id';
   static const String settings = '/settings';
+  static const String gasSetup = '/setup';
 
   static String bookDetail(String id) => '/book/$id';
 
@@ -38,7 +42,24 @@ abstract final class AppRoutes {
 final appRouterProvider = Provider<GoRouter>((ref) {
   return GoRouter(
     initialLocation: AppRoutes.home,
+    redirect: (context, state) {
+      final prefs = ref.read(appPreferencesProvider);
+      final endpoint = prefs.readEndpoint();
+      final isSetupRoute = state.uri.path == AppRoutes.gasSetup;
+
+      if (!AppPreferences.isValidGasEndpoint(endpoint) && !isSetupRoute) {
+        return AppRoutes.gasSetup;
+      }
+      return null;
+    },
     routes: <RouteBase>[
+      GoRoute(
+        path: AppRoutes.gasSetup,
+        builder: (context, state) {
+          final isEdit = state.uri.queryParameters['edit'] == '1';
+          return GasSetupPage(isEditMode: isEdit);
+        },
+      ),
       ShellRoute(
         builder: (context, state, child) {
           return AppNavigationShell(

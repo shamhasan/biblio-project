@@ -10,13 +10,14 @@ import '../../domain/entities/app_version_manifest.dart';
 /// dari GitHub Pages tanpa Play Store.
 class AppUpdateDataSource {
   AppUpdateDataSource({Dio? dio})
-      : _dio = dio ??
-            Dio(
-              BaseOptions(
-                connectTimeout: const Duration(seconds: 6),
-                receiveTimeout: const Duration(seconds: 6),
-              ),
-            );
+    : _dio =
+          dio ??
+          Dio(
+            BaseOptions(
+              connectTimeout: const Duration(seconds: 6),
+              receiveTimeout: const Duration(seconds: 6),
+            ),
+          );
 
   final Dio _dio;
 
@@ -30,9 +31,7 @@ class AppUpdateDataSource {
           '_t': DateTime.now().millisecondsSinceEpoch,
         },
         options: Options(
-          headers: const <String, dynamic>{
-            'Cache-Control': 'no-cache',
-          },
+          headers: const <String, dynamic>{'Cache-Control': 'no-cache'},
           sendTimeout: const Duration(seconds: 6),
           receiveTimeout: const Duration(seconds: 6),
         ),
