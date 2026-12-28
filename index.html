@@ -179,6 +179,7 @@
       gap: 10px;
       text-decoration: none;
       color: var(--color-text);
+      flex-shrink: 0;
     }
 
     .brand-badge {
@@ -202,12 +203,14 @@
       font-size: 18px;
       font-weight: 700;
       letter-spacing: -0.02em;
+      white-space: nowrap;
     }
 
     .nav-links {
       display: flex;
       align-items: center;
       gap: 18px;
+      flex-shrink: 0;
     }
 
     .nav-links a {
@@ -216,6 +219,7 @@
       font-size: 13px;
       font-weight: 600;
       transition: color var(--duration-fast) ease;
+      white-space: nowrap;
     }
 
     .nav-links a:hover {
@@ -226,11 +230,12 @@
       display: flex;
       align-items: center;
       gap: 6px;
+      flex-shrink: 0;
     }
 
     .icon-pill {
       height: 36px;
-      padding: 0 11px;
+      padding: 0 12px;
       border-radius: var(--radius-full);
       border: 1px solid var(--color-border);
       background: var(--color-surface-alt);
@@ -243,6 +248,8 @@
       align-items: center;
       justify-content: center;
       gap: 4px;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .icon-pill-sq {
@@ -252,7 +259,7 @@
 
     .btn-nav-cta {
       height: 36px;
-      padding: 0 15px;
+      padding: 0 16px;
       border-radius: var(--radius-full);
       background: var(--color-text);
       color: var(--color-background);
@@ -261,10 +268,12 @@
       font-weight: 700;
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       white-space: nowrap;
+      flex-shrink: 0;
     }
 
-    @media (max-width: 900px) {
+    @media (max-width: 960px) {
       .nav-links {
         display: none;
       }
@@ -279,6 +288,16 @@
         padding: 0 12px;
         font-size: 11.5px;
       }
+    }
+
+    .hero {
+      padding-top: 120px;
+      padding-bottom: 64px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding-top: 120px
     }
 
     /* ====== SCROLL REVEAL HERO ====== */
@@ -309,6 +328,13 @@
       padding: 0 20px;
       transform: translateY(-21vh);
       will-change: transform, opacity;
+      padding-top: 120px;
+      padding-bottom: 64px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding-top: 120px
     }
 
     .version-pill {
@@ -355,13 +381,13 @@
       color: var(--color-text-muted);
     }
 
-    /* Central Biblio Logo (starts deeper behind mountains, rises & reveals fully) */
+    /* Central Biblio Logo (starts larger below, eases to balanced mid size at center) */
     .hero-logo-stage {
       position: absolute;
       z-index: 8;
       bottom: 4%;
       left: 50%;
-      transform: translate(-50%, 14vh) scale(1.0);
+      transform: translate(-50%, 14vh) scale(1.22);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -382,17 +408,6 @@
       object-fit: contain;
       display: block;
       filter: drop-shadow(0 18px 34px color-mix(in srgb, var(--color-primary) 24%, transparent));
-    }
-
-    .logo-wordmark {
-      margin-top: 12px;
-      font-family: var(--font-heading);
-      font-size: 26px;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      opacity: 0;
-      transform: translateY(10px);
-      will-change: opacity, transform;
     }
 
     .float-cards-layer {
@@ -505,6 +520,7 @@
       box-shadow: var(--shadow-md);
       font-family: inherit;
       transition: transform var(--duration-fast) ease, background var(--duration-fast) ease;
+      white-space: nowrap;
     }
 
     .btn-primary-lg:hover {
@@ -528,6 +544,7 @@
       cursor: pointer;
       font-family: inherit;
       transition: transform var(--duration-fast) ease;
+      white-space: nowrap;
     }
 
     .btn-secondary-lg:hover {
@@ -1597,7 +1614,6 @@
 
     footer {
       position: relative;
-      overflow: hidden;
       border-top: 1px solid var(--color-border);
       padding: 64px 0 0;
       font-size: 13px;
@@ -1670,21 +1686,37 @@
       text-decoration: underline;
     }
 
+    /* Full mountain visible without cropping + dark mode support */
     .footer-art {
       position: relative;
       width: 100%;
-      height: clamp(160px, 24vw, 280px);
-      background: url('assets/gunung-footer.webp') center bottom / cover no-repeat;
+      line-height: 0;
+    }
+
+    .footer-art-img {
+      width: 100%;
+      height: auto;
+      display: block;
+      transition: filter var(--duration-base) ease;
+    }
+
+    [data-theme="dark"] .footer-art-img {
+      filter: invert(0.9) hue-rotate(155deg) saturate(0.55) brightness(0.62) contrast(1.08);
+      mix-blend-mode: lighten;
     }
 
     .footer-art::before {
       content: "";
       position: absolute;
-      inset: 0;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 45%;
       background: linear-gradient(to bottom,
           var(--color-background) 0%,
-          transparent 80%);
+          transparent 100%);
       pointer-events: none;
+      z-index: 2;
     }
   </style>
 </head>
@@ -2175,7 +2207,7 @@
     <div class="container">
       <div class="section-head">
         <div class="section-eyebrow" data-i18n="rel_eyebrow">Riwayat Pembaruan</div>
-        <h2>Release Notes</h2>
+        <h2 data-i18n="rel_title">Release Notes</h2>
         <p data-i18n="rel_sub">Daftar perubahan terbaru disinkronkan langsung dari version.json.</p>
       </div>
       <div class="release-list">
@@ -2306,27 +2338,29 @@
           <div>Biblio &copy; 2026</div>
         </div>
         <div class="footer-col">
-          <h4>Aplikasi</h4>
+          <h4 data-i18n="footer_app">Aplikasi</h4>
           <ul>
-            <li><a href="#demo">Demo Interaktif</a></li>
-            <li><a href="#fitur">Fitur Utama</a></li>
-            <li><a href="#setup">Setup BYO-Backend</a></li>
+            <li><a href="#demo" data-i18n="footer_demo">Demo Interaktif</a></li>
+            <li><a href="#fitur" data-i18n="footer_features">Fitur Utama</a></li>
+            <li><a href="#setup" data-i18n="footer_setup">Setup BYO-Backend</a></li>
           </ul>
         </div>
         <div class="footer-col">
-          <h4>Tautan</h4>
+          <h4 data-i18n="footer_links">Tautan</h4>
           <ul>
-            <li><a href="https://github.com/shamhasan/biblio-project" target="_blank" rel="noopener">GitHub Repo</a>
-            </li>
+            <li><a href="https://github.com/shamhasan/biblio-project" target="_blank" rel="noopener"
+                data-i18n="footer_repo">GitHub Repo</a></li>
             <li><a href="https://github.com/shamhasan/biblio-project/blob/main/apps-script/code.gs" target="_blank"
-                rel="noopener">Template code.gs</a></li>
-            <li><a href="https://github.com/shamhasan/biblio-project/releases" target="_blank" rel="noopener">Release
-                Notes</a></li>
+                rel="noopener" data-i18n="footer_gas">Template code.gs</a></li>
+            <li><a href="https://github.com/shamhasan/biblio-project/releases" target="_blank" rel="noopener"
+                data-i18n="footer_releases">Release Notes</a></li>
           </ul>
         </div>
       </div>
     </div>
-    <div class="footer-art" aria-hidden="true"></div>
+    <div class="footer-art" aria-hidden="true">
+      <img class="footer-art-img" src="assets/gunung-footer.webp" alt="">
+    </div>
   </footer>
 
   <script>
@@ -2371,6 +2405,7 @@
         btn_copy_gas: 'Salin Template Code.gs',
         btn_view_gas: 'Lihat Sumber di GitHub ↗',
         rel_eyebrow: 'Riwayat Pembaruan',
+        rel_title: 'Release Notes',
         rel_sub: 'Daftar perubahan terbaru disinkronkan langsung dari version.json.',
         rel_latest_tag: 'Terbaru',
         rel_view_gh: 'Lihat di GitHub Releases →',
@@ -2389,12 +2424,20 @@
         collab_sub: 'Terbuka untuk diskusi arsitektur Flutter, kolaborasi proyek skala perpustakaan/komunitas, atau pengembangan fitur e-book dan membership.',
         btn_github: 'Lihat di GitHub',
         btn_linkedin: 'Terhubung di LinkedIn',
-        footer_text: 'Biblio · Aplikasi Manajemen Buku Mandiri (Flutter + Google Sheets)'
+        footer_text: 'Biblio · Aplikasi Manajemen Buku Mandiri (Flutter + Google Sheets)',
+        footer_app: 'Aplikasi',
+        footer_demo: 'Demo Interaktif',
+        footer_features: 'Fitur Utama',
+        footer_setup: 'Setup BYO-Backend',
+        footer_links: 'Tautan',
+        footer_repo: 'GitHub Repo',
+        footer_gas: 'Template code.gs',
+        footer_releases: 'Release Notes'
       },
       en: {
         nav_demo: 'Demo', nav_features: 'Features', nav_setup: 'BYO Setup', nav_releases: 'Releases', nav_roadmap: 'Roadmap',
-        nav_download: 'Download APK',
-        hero_title: 'Manage your book collection in <em>your own Google Sheets</em>',
+        nav_download: 'Get APK',
+        hero_title: 'Manage your books in <br><em>your own Google Sheets</em>',
         hero_sub: 'Automatic ISBN scanning, reading status & lending tracking, powered by your private backend with no central server.',
         chip_private: 'Private',
         fc1_desc: 'Your data lives directly inside your personal Google Sheets & Apps Script.',
@@ -2427,6 +2470,7 @@
         btn_copy_gas: 'Copy Code.gs Template',
         btn_view_gas: 'View Source on GitHub ↗',
         rel_eyebrow: 'Changelog',
+        rel_title: 'Release Notes',
         rel_sub: 'Latest release details are synced directly from version.json.',
         rel_latest_tag: 'Latest',
         rel_view_gh: 'View on GitHub Releases →',
@@ -2445,7 +2489,15 @@
         collab_sub: 'Open to discussions on Flutter architecture, community library collaborations, or building e-book and membership platforms.',
         btn_github: 'View on GitHub',
         btn_linkedin: 'Connect on LinkedIn',
-        footer_text: 'Biblio · Self-Hosted Book Management App (Flutter + Google Sheets)'
+        footer_text: 'Biblio · Self-Hosted Book Management App (Flutter + Google Sheets)',
+        footer_app: 'App',
+        footer_demo: 'Interactive Demo',
+        footer_features: 'Key Features',
+        footer_setup: 'BYO-Backend Setup',
+        footer_links: 'Links',
+        footer_repo: 'GitHub Repo',
+        footer_gas: 'code.gs Template',
+        footer_releases: 'Release Notes'
       }
     };
 
@@ -2466,6 +2518,10 @@
         if (dict[key]) el.innerHTML = dict[key];
       });
       document.getElementById('langBtn').textContent = lang === 'id' ? 'EN' : 'ID';
+      const isSans = document.documentElement.dataset.font === 'sans';
+      document.getElementById('fontBtn').textContent = isSans
+        ? (lang === 'id' ? 'Aa Sans' : 'Aa Sans')
+        : (lang === 'id' ? 'Aa Serif' : 'Aa Serif');
       const relPrefix = lang === 'id' ? 'Rilis Terbaru' : 'Latest Release';
       const dlPrefix = lang === 'id' ? 'Unduh APK' : 'Download APK';
       document.getElementById('versionBadge').innerHTML =
@@ -2541,11 +2597,10 @@
         String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0');
     })();
 
-    // Scroll-driven Mountain Parallax + Logo Reveal + Floating Cards
+    // Scroll-driven Mountain Parallax + Logo Reveal (larger at bottom -> smaller at center, not tiny)
     const track = document.getElementById('heroTrack');
     const mtnImg = document.getElementById('mtnImg');
     const heroLogo = document.getElementById('heroLogo');
-    const logoWordmark = document.getElementById('logoWordmark');
     const heroCopy = document.getElementById('heroCopy');
     const scrollHint = document.getElementById('scrollHint');
     const fc1 = document.getElementById('fc1');
@@ -2563,7 +2618,10 @@
       mtnImg.style.transform = `translateY(${progress * 85}%) scale(${1 + progress * 0.06})`;
       mtnImg.style.opacity = String(1 - clamp((progress - 0.1) / 0.6));
 
-      heroLogo.style.transform = `translate(-50%, ${14 - progress * 34}vh) scale(${0.9 + progress * 0.16})`;
+      // Starts at 1.22 (larger at bottom), shrinks smoothly to 0.86 at center, stays readable
+      const centerShrink = clamp(progress / 0.55, 0, 1);
+      const logoScale = 1.22 - centerShrink * 0.36;
+      heroLogo.style.transform = `translate(-50%, ${14 - progress * 34}vh) scale(${logoScale.toFixed(3)})`;
 
       heroCopy.style.transform = `translateY(${-25 - progress * 6}vh)`;
 
