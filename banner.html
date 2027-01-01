@@ -1,0 +1,573 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Biblio — Banner (1440×720 · 16:8)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Lora:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --canvas-bg: #FAF6F0;
+      --canvas-ink: #1E1D1B;
+      --canvas-muted: #5E5A54;
+      --canvas-primary: #3E6251;
+      --canvas-primary-soft: rgba(62, 98, 81, 0.10);
+      --canvas-primary-border: rgba(62, 98, 81, 0.24);
+      --canvas-surface: #FFFFFF;
+      --canvas-surface-alt: #F1EAE0;
+      --canvas-border: #E2D9CC;
+      --canvas-secondary: #B34B24;
+      --canvas-warning-bg: rgba(217, 155, 38, 0.18);
+      --canvas-info: #2B5F82;
+      --canvas-info-bg: rgba(43, 95, 130, 0.14);
+      --canvas-success: #2E6F40;
+      --canvas-success-bg: rgba(46, 111, 64, 0.13);
+      --outer-bg: #0B0C0E;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      min-height: 100vh;
+      background: var(--outer-bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .banner-canvas {
+      position: relative;
+      width: 1440px;
+      height: 720px;
+      flex-shrink: 0;
+      background: var(--canvas-bg);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding-top: 52px;
+      box-shadow: 0 32px 90px rgba(0, 0, 0, 0.65);
+    }
+
+    /* Subtle warm radial glow behind the logo for editorial depth */
+    .banner-canvas::before {
+      content: "";
+      position: absolute;
+      top: -120px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 820px;
+      height: 520px;
+      background: radial-gradient(ellipse at center,
+          rgba(62, 98, 81, 0.08) 0%,
+          rgba(250, 246, 240, 0) 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .hero-group {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 0 64px;
+    }
+
+    .logo-mark {
+      width: 108px;
+      height: 108px;
+      object-fit: contain;
+      mix-blend-mode: multiply;
+      margin-bottom: 6px;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    .wordmark {
+      font-family: "Lora", Georgia, "Times New Roman", serif;
+      font-size: 66px;
+      font-weight: 700;
+      line-height: 1.05;
+      letter-spacing: -0.025em;
+      color: var(--canvas-ink);
+      margin-bottom: 12px;
+    }
+
+    .tagline {
+      font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+      font-size: 20px;
+      font-weight: 500;
+      line-height: 1.4;
+      letter-spacing: -0.005em;
+      color: var(--canvas-muted);
+      max-width: 720px;
+      margin-bottom: 20px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 18px;
+      border-radius: 9999px;
+      background: var(--canvas-primary-soft);
+      border: 1px solid var(--canvas-primary-border);
+      color: var(--canvas-primary);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    .badge-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 9999px;
+      background: var(--canvas-primary);
+    }
+
+    .mountain-layer {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      width: 100%;
+      z-index: 1;
+      pointer-events: none;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .mountain-layer img {
+      width: 100%;
+      height: auto;
+      display: block;
+      mix-blend-mode: multiply;
+      transform: translateY(20%);
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    /* ====== Decorative Biblio App Ornaments ====== */
+    .ornaments-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .paper-card {
+      position: absolute;
+      background: var(--canvas-surface);
+      border: 1px solid var(--canvas-border);
+      border-radius: 16px;
+      padding: 13px 15px;
+      box-shadow: 0 12px 28px rgba(30, 29, 27, 0.08), 0 2px 6px rgba(30, 29, 27, 0.04);
+      color: var(--canvas-ink);
+    }
+
+    /* Left ornament: Scan ISBN card + mini cover stack */
+    .orn-left-card {
+      top: 122px;
+      left: 72px;
+      width: 248px;
+      transform: rotate(-3.5deg);
+    }
+
+    .orn-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 9px;
+    }
+
+    .orn-card-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--canvas-ink);
+    }
+
+    .orn-icon-box {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      background: var(--canvas-primary-soft);
+      color: var(--canvas-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .orn-status-pill {
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 9999px;
+      letter-spacing: 0.02em;
+    }
+
+    .pill-success {
+      background: var(--canvas-success-bg);
+      color: var(--canvas-success);
+    }
+
+    .pill-info {
+      background: var(--canvas-info-bg);
+      color: var(--canvas-info);
+    }
+
+    .pill-warn {
+      background: var(--canvas-warning-bg);
+      color: var(--canvas-secondary);
+    }
+
+    .orn-isbn-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      background: var(--canvas-surface-alt);
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin-bottom: 8px;
+    }
+
+    .mini-barcode {
+      display: flex;
+      align-items: stretch;
+      gap: 2px;
+      height: 22px;
+      flex-shrink: 0;
+    }
+
+    .mini-barcode span {
+      display: block;
+      background: var(--canvas-ink);
+      border-radius: 1px;
+    }
+
+    .orn-isbn-text {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--canvas-ink);
+      line-height: 1.25;
+    }
+
+    .orn-isbn-sub {
+      font-size: 9.5px;
+      font-weight: 500;
+      color: var(--canvas-muted);
+    }
+
+    .orn-cover-trio {
+      position: absolute;
+      top: 252px;
+      left: 146px;
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      transform: rotate(2.5deg);
+    }
+
+    .mini-cover {
+      position: relative;
+      width: 52px;
+      height: 74px;
+      border-radius: 5px 9px 9px 5px;
+      overflow: hidden;
+      padding: 7px 6px 6px 9px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      color: #FFFFFF;
+      box-shadow: 0 8px 18px rgba(30, 29, 27, 0.18);
+    }
+
+    .mini-cover::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 11%;
+      background: rgba(0, 0, 0, 0.2);
+      border-right: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .mini-cover::after {
+      content: "";
+      position: absolute;
+      top: 13%;
+      right: 10%;
+      width: 28%;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 255, 255, 0.28);
+    }
+
+    .mini-cover-title {
+      position: relative;
+      z-index: 1;
+      font-size: 7.5px;
+      font-weight: 700;
+      line-height: 1.15;
+    }
+
+    .mini-cover-author {
+      position: relative;
+      z-index: 1;
+      font-size: 6px;
+      opacity: 0.9;
+    }
+
+    .tone-sage {
+      background: linear-gradient(155deg, #2B7A58 0%, #164C35 100%);
+    }
+
+    .tone-terracotta {
+      background: linear-gradient(155deg, #C45D35 0%, #86371A 100%);
+    }
+
+    .tone-slate {
+      background: linear-gradient(155deg, #326485 0%, #1C3E54 100%);
+    }
+
+    /* Right ornament: Book row card + lending/reading chips */
+    .orn-right-card {
+      top: 132px;
+      right: 72px;
+      width: 262px;
+      transform: rotate(3deg);
+    }
+
+    .orn-book-row {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .orn-book-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .orn-book-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--canvas-ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: 2px;
+    }
+
+    .orn-book-author {
+      font-size: 10.5px;
+      color: var(--canvas-muted);
+      margin-bottom: 7px;
+    }
+
+    .orn-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    /* Floating mini feature chips */
+    .mini-chip {
+      position: absolute;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 9999px;
+      background: var(--canvas-surface);
+      border: 1px solid var(--canvas-border);
+      box-shadow: 0 8px 20px rgba(30, 29, 27, 0.07);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--canvas-ink);
+    }
+
+    .mini-chip svg {
+      width: 13px;
+      height: 13px;
+      stroke: var(--canvas-primary);
+      stroke-width: 2;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .chip-right-sync {
+      top: 270px;
+      right: 146px;
+      transform: rotate(-2.5deg);
+    }
+
+    .chip-left-private {
+      top: 84px;
+      left: 246px;
+      transform: rotate(2deg);
+    }
+
+    .chip-right-status {
+      top: 86px;
+      right: 226px;
+      transform: rotate(-2deg);
+    }
+
+    /* Keep full 16:8 canvas visible on slightly narrower laptop screens */
+    @media (max-width: 1480px) {
+      .banner-canvas {
+        transform: scale(calc((100vw - 32px) / 1440));
+        transform-origin: center center;
+      }
+    }
+
+    @media (max-height: 760px) {
+      .banner-canvas {
+        transform: scale(calc((100vh - 32px) / 720));
+        transform-origin: center center;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="banner-canvas" role="img"
+    aria-label="Biblio — Your personal book library, powered by your own Google Sheets.">
+    <div class="hero-group">
+      <img class="logo-mark" src="assets/biblio.webp" alt="Biblio logo">
+      <h1 class="wordmark">Biblio</h1>
+      <p class="tagline">Your personal book library, powered by your own Google Sheets.</p>
+      <div class="badge">
+        <span class="badge-dot" aria-hidden="true"></span>
+        <span>Open Source · Self-Hosted</span>
+      </div>
+    </div>
+
+    <div class="ornaments-layer" aria-hidden="true">
+      <!-- Top flanking mini chips -->
+      <div class="mini-chip chip-left-private">
+        <svg viewBox="0 0 24 24">
+          <rect x="3" y="11" width="18" height="11" rx="2" />
+          <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+        </svg>
+        <span>Private Sheet</span>
+      </div>
+
+      <div class="mini-chip chip-right-status">
+        <svg viewBox="0 0 24 24">
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+        </svg>
+        <span>Reading Status</span>
+      </div>
+
+      <!-- Left floating card: Scan ISBN -->
+      <div class="paper-card orn-left-card">
+        <div class="orn-card-head">
+          <span class="orn-card-title">
+            <span class="orn-icon-box">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 7V5a2 2 0 0 1 2-2h2" />
+                <path d="M17 3h2a2 2 0 0 1 2 2v2" />
+                <path d="M21 17v2a2 2 0 0 1-2 2h-2" />
+                <path d="M7 21H5a2 2 0 0 1-2-2v-2" />
+                <line x1="7" y1="12" x2="17" y2="12" />
+              </svg>
+            </span>
+            ISBN Scan
+          </span>
+          <span class="orn-status-pill pill-success">Auto-fill</span>
+        </div>
+        <div class="orn-isbn-row">
+          <div class="mini-barcode">
+            <span style="width:2px"></span>
+            <span style="width:1px"></span>
+            <span style="width:3px"></span>
+            <span style="width:1px"></span>
+            <span style="width:2px"></span>
+            <span style="width:1px"></span>
+            <span style="width:3px"></span>
+          </div>
+          <div>
+            <div class="orn-isbn-text">978-602-063-317-6</div>
+            <div class="orn-isbn-sub">Google Books · OpenLibrary</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Left mini generated book covers -->
+      <div class="orn-cover-trio">
+        <div class="mini-cover tone-sage" style="transform: rotate(-6deg);">
+          <div class="mini-cover-title">The Great Gatsby</div>
+          <div class="mini-cover-author">F. S. Fitzgerald</div>
+        </div>
+        <div class="mini-cover tone-terracotta" style="transform: translateY(-6px) rotate(4deg);">
+          <div class="mini-cover-title">Atomic Habits</div>
+          <div class="mini-cover-author">James Clear</div>
+        </div>
+      </div>
+
+      <!-- Right floating card: Library item & lending tracker -->
+      <div class="paper-card orn-right-card">
+        <div class="orn-card-head">
+          <span class="orn-card-title">Lending Tracker</span>
+          <span class="orn-status-pill pill-success">Synced</span>
+        </div>
+        <div class="orn-book-row">
+          <div class="mini-cover tone-slate" style="width:44px;height:64px;flex-shrink:0;">
+            <div class="mini-cover-title">Dune</div>
+            <div class="mini-cover-author">F. Herbert</div>
+          </div>
+          <div class="orn-book-meta">
+            <div class="orn-book-title">Dune</div>
+            <div class="orn-book-author">Frank Herbert</div>
+            <div class="orn-badges">
+              <span class="orn-status-pill pill-info">Reading</span>
+              <span class="orn-status-pill pill-warn">Lent · Alex</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right bottom mini chip -->
+      <div class="mini-chip chip-right-sync">
+        <svg viewBox="0 0 24 24">
+          <polyline points="23 4 23 10 17 10" />
+          <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
+        </svg>
+        <span>Google Sheets Sync</span>
+      </div>
+    </div>
+
+    <div class="mountain-layer" aria-hidden="true">
+      <img src="assets/gunung-footer.webp" alt="">
+    </div>
+  </main>
+</body>
+
+</html>
